@@ -44,6 +44,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - A scoped run no longer reports as stale the entry of a scoped check outside its scope when the
   same tool also runs on the whole root. An unmatched entry is judged by the runs whose driver
   lists its rule, and by every run of its tool only when none lists it.
+- `entry_keys` and `elenchos validate` read `x-entry-key` in a referenced resource that declares
+  `$schema`. The validator of jsonschema switches to the stock class of the dialect of such a
+  resource, which dropped the reading of the keyword, so the entries of its lists kept their
+  indexes. Each resource is still read under the dialect that it declares. Elenchos now imports
+  `attrs` directly, and declares it as a dependency.
 
 ### Changed
 

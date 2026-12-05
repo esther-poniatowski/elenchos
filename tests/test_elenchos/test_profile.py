@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from referencing import Registry, Resource
 
 from elenchos.ecma import python_pattern
 from elenchos.profile import (
@@ -83,6 +84,25 @@ def test_locus_is_built_from_its_path(vector: dict[str, Any]) -> None:
     """A producer that reads the keys of the schema writes the locus that the vector states."""
     keys = entry_keys(vector["document"], vector["schema"])
     assert keys.locus(vector["path"]) == vector["locus"]
+
+
+@pytest.mark.parametrize(
+    "dialect",
+    ["https://json-schema.org/draft/2020-12/schema", "http://json-schema.org/draft-07/schema#"],
+)
+def test_entry_key_is_read_in_a_resource_of_its_own_dialect(dialect: str) -> None:
+    """A list declared in a referenced resource that declares `$schema` keeps its keys."""
+    base = {
+        "$schema": dialect,
+        "$id": "https://example.org/base.schema.json",
+        "type": "object",
+        "properties": {"variables": {"type": "array", "x-entry-key": "symbol"}},
+    }
+    registry = Registry().with_resource(base["$id"], Resource.from_contents(base))
+    schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$ref": base["$id"]}
+    document = {"variables": [{"symbol": "v"}, {"symbol": "u"}]}
+    keys = entry_keys(document, schema, registry)
+    assert keys.locus(["variables", 1]) == "/variables/symbol=u"
 
 
 def test_pattern_anchor_matches_only_at_the_end() -> None:

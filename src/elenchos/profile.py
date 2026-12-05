@@ -41,6 +41,7 @@ from importlib.resources import files
 from typing import Any, Mapping, Sequence
 from urllib.parse import unquote_to_bytes
 
+import attrs
 from jsonschema import validators  # type: ignore[import-untyped]
 from jsonschema.protocols import Validator  # type: ignore[import-untyped]
 from referencing import Registry
@@ -496,7 +497,8 @@ def entry_keys(
 
     The schema of a list declares the key by `x-entry-key`, whose value is one property name or a
     list of property names in order of preference. A list matched by several subschemas takes the
-    first declaration that the validator reaches.
+    first declaration that the validator reaches. The keyword is read in every schema that the
+    validator reaches, a referenced resource declaring its own `$schema` included.
 
     Parameters
     ----------
@@ -532,11 +534,68 @@ def _key_names(value: Any) -> tuple[str, ...]:
     return ()
 
 
+class _KeyedDialects:
+    """
+    The validator class of each dialect that one validation reaches, each reading `x-entry-key`.
+
+    A validator that descends into a schema declaring `$schema`, such as a referenced resource,
+    continues with the stock class of that dialect, which reads only the keywords of the dialect.
+    Each class built here extends the class of one dialect with the reading of `x-entry-key`, and
+    replaces the stock class of the next dialect by its own extension, so that the reading reaches
+    every resource under the dialect that the resource declares.
+
+    Attributes
+    ----------
+    found : EntryKeys
+        The keyed lists read so far.
+    classes : dict[type, type]
+        The extension of each stock class of a dialect, built when the validation first reaches it.
+    """
+
+    def __init__(self, found: EntryKeys) -> None:
+        self.found = found
+        self.classes: dict[type, type] = {}
+
+    def collect(self, _validator: Any, value: Any, instance: Any, _schema: Any) -> Any:
+        """Record the keys that a value of `x-entry-key` declares for the list under validation."""
+        if isinstance(instance, list):
+            self.found.keys.setdefault(id(instance), _key_names(value))
+        return iter(())
+
+    def keyed(self, dialect: type) -> type:
+        """Return the extension of the class of a dialect, which reads `x-entry-key`."""
+        if dialect in self.classes.values():
+            return dialect
+        if dialect not in self.classes:
+            extension: Any = validators.extend(dialect, {ENTRY_KEY: self.collect})
+            stock_evolve = extension.evolve
+
+            def evolve(validator: Any, **changes: Any) -> Any:
+                evolved = stock_evolve(validator, **changes)
+                target = self.keyed(type(evolved))
+                if isinstance(evolved, target):
+                    return evolved
+                return target(
+                    **{
+                        attribute.alias: getattr(evolved, attribute.name)
+                        for attribute in attrs.fields(type(evolved))
+                        if attribute.init
+                    }
+                )
+
+            extension.evolve = evolve
+            self.classes[dialect] = extension
+        return self.classes[dialect]
+
+
 def keyed_validation(
     document: Any, schema: Mapping[str, Any], registry: Registry | None = None
 ) -> tuple[EntryKeys, list[Any]]:
     """
     Validate a document against its schema, and read its keyed lists in the same pass.
+
+    Each schema is read under the dialect that it declares by `$schema`, else under the dialect of
+    the schema that reaches it, and the keys of a list are read under every dialect.
 
     Parameters
     ----------
@@ -559,16 +618,10 @@ def keyed_validation(
         If the schema is not a valid schema of its dialect.
     """
     found = EntryKeys(document)
-
-    def collect(_validator: Any, value: Any, instance: Any, _schema: Any) -> Any:
-        if isinstance(instance, list):
-            found.keys.setdefault(id(instance), _key_names(value))
-        return iter(())
-
     converted = python_schema(dict(schema))
     base = validators.validator_for(converted)
     base.check_schema(converted)
-    cls = validators.extend(base, {ENTRY_KEY: collect})
+    cls = _KeyedDialects(found).keyed(base)
     validator = cls(converted, registry=registry) if registry is not None else cls(converted)
     errors = list(validator.iter_errors(document))
     return found, errors

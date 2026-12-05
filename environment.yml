@@ -17,6 +17,7 @@ dependencies:
   - pytest-pylint          # Pylint plugin for Pytest
   - jsonschema             # validation of a log against the profile, and of a record against its schema
   - referencing            # resolution of the absolute $id of a schema closure
+  - attrs                  # fields of a validator rebuilt in the class of its dialect
   - pyyaml                 # reading of the registry and of the records
   # CLI
   - typer                  # command line interface
