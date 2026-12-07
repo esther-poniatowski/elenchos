@@ -218,7 +218,7 @@ The elements of `logicalLocations` are alternative expressions of *one* location
 - the property and the value, joined by `=`, form one reference token, escaped as RFC 6901 states;
 - an entry that holds no such property keeps its index.
 
-For example, the item at index 1 of `signature`, in the entry of `variables` whose `symbol` is `u`, has the locus `/variables/symbol=u/signature/1` wherever that entry lies in the list. A producer writes the keyed token for each entry of a list whose schema declares `x-entry-key`, so that one node receives one locus from every producer. A list cannot be keyed by a property name holding `=`.
+For example, the item at index 1 of `values`, in the entry of `entries` whose `key` is `u`, has the locus `/entries/key=u/values/1` wherever that entry lies in the list. A producer writes the keyed token for each entry of a list whose schema declares `x-entry-key`, so that one node receives one locus from every producer. A list cannot be keyed by a property name holding `=`.
 
 A reader resolves a pointer token by token against the document. Under an object, a token names a property, as RFC 6901 states. Under an array, a token of decimal digits without leading zero names an index. Any other token splits at its first `=` into a property and a value, and names the single entry holding the value under the property. The resolution stops at the first token naming no node: an absent property, an index beyond the list, or a keyed token held by no entry or by two entries.
 
@@ -280,7 +280,7 @@ In SARIF, a baseline is a *previous run*, and `baselineState` compares the curre
 
 - §3.8.1 [fetch]: "every object defined in this document MAY contain a property named properties whose value is a property bag"; "The property names are hierarchical strings (3.5.4)"; "The components of the property names SHOULD be camelCase strings".
 
-Each property name opens on the name of the driver (`lab/layer`), so the payloads of two tools never collide after the merge.
+Each property name opens on the name of the driver (`lab/detail`), so the payloads of two tools never collide after the merge.
 
 ## 5. Identity string
 
@@ -385,7 +385,7 @@ The test vectors are published data files of the repository, read by the tests o
 - [nonconforming vectors](../specs/vectors/nonconforming.json): each vector holds a log that breaks one rule of a producer, and the JSON Pointer of the node at which the rule fails. The first vector holds the conforming base log of every other vector;
 - [locus vectors](../specs/vectors/loci.json): each vector holds a document, a locus, and the node named by the locus, with the tokens left below it. When a vector also holds a schema and a path, it states the locus written by a producer for that path.
 
-Each vector states its case in `case` and `description`. Non-ASCII and decomposed characters are written as JSON escapes (`\u0301`), so that a reader sees which code points a vector holds. The expected identities were computed by a reference script independent of the implementation of Elenchos, except those of the cases `missing-field`, `partial-run`, `failed-run` and `keyed-entry`, which were computed by hand. When the sample drivers took the neutral names `lab` and `lab-other`, each expected identity was recomputed with `elenchos.profile.identities`, and checked against its former value with the tool component substituted, since a rename of a driver changes no other component. When the rules, resources, loci and discriminators taken from a consumer took neutral samples, each expected identity was recomputed the same way, and checked against its former value with each component mapped by a declared map of former to new values, the tool and the ordinal unchanged.
+Each vector states its case in `case` and `description`. Non-ASCII and decomposed characters are written as JSON escapes (`\u0301`), so that a reader sees which code points a vector holds. The expected identities were computed by a reference script independent of the implementation of Elenchos, except those of the cases `missing-field`, `partial-run`, `failed-run` and `keyed-entry`, which were computed by hand. When the sample drivers took the neutral names `lab` and `lab-other`, each expected identity was recomputed with `elenchos.profile.identities`, and checked against its former value with the tool component substituted, since a rename of a driver changes no other component. When the rules, resources, loci and discriminators taken from a consumer or from a tool that depends on Elenchos took neutral samples, each expected identity was recomputed the same way, and checked against its former value with each component mapped by a declared map of former to new values, the tool and the ordinal unchanged. The property names of the locus vectors were mapped the same way, and each resolution and each written locus was recomputed with `resolve_locus` and `entry_keys`.
 
 ## 7. Unverified and open points
 

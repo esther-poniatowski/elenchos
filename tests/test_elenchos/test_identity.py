@@ -116,11 +116,11 @@ def test_identity_string_is_not_normalized_again() -> None:
 
 def test_two_tools_with_one_rule_at_one_locus_stay_distinct() -> None:
     """Two tools emitting one ruleId at one locus receive two identities, without ordinal."""
-    name = "id:arg-ab12#/relations/2/target"
+    name = "id:item-ab12#/links/2/target"
     identities = stamped(log(("lab", [result(name, 3)]), ("lab-other", [result(name, 3)])))
     assert identities == [
-        "lab|links/broken|id:arg-ab12|/relations/2/target",
-        "lab-other|links/broken|id:arg-ab12|/relations/2/target",
+        "lab|links/broken|id:item-ab12|/links/2/target",
+        "lab-other|links/broken|id:item-ab12|/links/2/target",
     ]
 
 

@@ -367,7 +367,7 @@ def _covers(scope: frozenset[str], resource: str) -> bool:
     --------
     >>> _covers(frozenset({"docs/a.md", "notes"}), "path:notes/b.md")
     True
-    >>> _covers(frozenset({"docs/a.md"}), "id:quest.x")
+    >>> _covers(frozenset({"docs/a.md"}), "id:item.x")
     False
     >>> _covers(frozenset({"."}), "path:docs/a.md")
     True

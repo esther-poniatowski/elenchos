@@ -47,7 +47,7 @@ Once the registry of the consumer holds the contract, the check also covers a re
 ```sh
 elenchos validate
 elenchos validate --format sarif --output build/elenchos/records.sarif
-elenchos validate notes/ specs/model.yml
+elenchos validate notes/ data/items.yml
 elenchos validate --anagraphe-config config/tools/anagraphe.yml
 ```
 

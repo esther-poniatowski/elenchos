@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   neutral samples, such as `example/forbidden-term`, `docs/guides/` and `id:sample-record`, and
   their expected identities change accordingly. Each sample keeps what its vector checks. The case
   `vault-folder` is renamed `folder-resource`.
+- The identity, locus and nonconforming vectors, the tests and the examples replace the samples
+  taken from tools that depend on Elenchos by neutral ones: rules such as `example-schema` and
+  `example/unresolved`, the record `id:item-ab12`, and the keyed lists `entries`, `groups` and
+  `sections`, keyed by `key`, `name`, `alias` and `id`. The case names stay.
 
 ## [0.1.0] - 2026-12-07
 

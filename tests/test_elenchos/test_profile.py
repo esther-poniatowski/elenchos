@@ -96,13 +96,13 @@ def test_entry_key_is_read_in_a_resource_of_its_own_dialect(dialect: str) -> Non
         "$schema": dialect,
         "$id": "https://example.org/base.schema.json",
         "type": "object",
-        "properties": {"variables": {"type": "array", "x-entry-key": "symbol"}},
+        "properties": {"entries": {"type": "array", "x-entry-key": "key"}},
     }
     registry = Registry().with_resource(base["$id"], Resource.from_contents(base))
     schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$ref": base["$id"]}
-    document = {"variables": [{"symbol": "v"}, {"symbol": "u"}]}
+    document = {"entries": [{"key": "v"}, {"key": "u"}]}
     keys = entry_keys(document, schema, registry)
-    assert keys.locus(["variables", 1]) == "/variables/symbol=u"
+    assert keys.locus(["entries", 1]) == "/entries/key=u"
 
 
 def test_pattern_anchor_matches_only_at_the_end() -> None:

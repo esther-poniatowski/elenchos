@@ -8,28 +8,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -37,15 +37,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -57,36 +57,36 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
     "schema": {
       "type": "object",
       "properties": {
-        "variables": {
+        "entries": {
           "type": "array",
-          "x-entry-key": "symbol"
+          "x-entry-key": "key"
         },
-        "laws": {
+        "groups": {
           "type": "array",
           "x-entry-key": [
             "name",
-            "of"
+            "alias"
           ]
         },
-        "steps": {
+        "sections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/step"
+            "$ref": "#/$defs/section"
           }
         }
       },
       "$defs": {
-        "step": {
+        "section": {
           "type": "object",
           "properties": {
-            "parts": {
+            "pieces": {
               "type": "array",
               "x-entry-key": "id"
             }
@@ -110,28 +110,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -139,15 +139,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -159,36 +159,36 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
     "schema": {
       "type": "object",
       "properties": {
-        "variables": {
+        "entries": {
           "type": "array",
-          "x-entry-key": "symbol"
+          "x-entry-key": "key"
         },
-        "laws": {
+        "groups": {
           "type": "array",
           "x-entry-key": [
             "name",
-            "of"
+            "alias"
           ]
         },
-        "steps": {
+        "sections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/step"
+            "$ref": "#/$defs/section"
           }
         }
       },
       "$defs": {
-        "step": {
+        "section": {
           "type": "object",
           "properties": {
-            "parts": {
+            "pieces": {
               "type": "array",
               "x-entry-key": "id"
             }
@@ -216,28 +216,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -245,15 +245,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -265,36 +265,36 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
     "schema": {
       "type": "object",
       "properties": {
-        "variables": {
+        "entries": {
           "type": "array",
-          "x-entry-key": "symbol"
+          "x-entry-key": "key"
         },
-        "laws": {
+        "groups": {
           "type": "array",
           "x-entry-key": [
             "name",
-            "of"
+            "alias"
           ]
         },
-        "steps": {
+        "sections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/step"
+            "$ref": "#/$defs/section"
           }
         }
       },
       "$defs": {
-        "step": {
+        "section": {
           "type": "object",
           "properties": {
-            "parts": {
+            "pieces": {
               "type": "array",
               "x-entry-key": "id"
             }
@@ -324,28 +324,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -353,15 +353,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -373,36 +373,36 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
     "schema": {
       "type": "object",
       "properties": {
-        "variables": {
+        "entries": {
           "type": "array",
-          "x-entry-key": "symbol"
+          "x-entry-key": "key"
         },
-        "laws": {
+        "groups": {
           "type": "array",
           "x-entry-key": [
             "name",
-            "of"
+            "alias"
           ]
         },
-        "steps": {
+        "sections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/step"
+            "$ref": "#/$defs/section"
           }
         }
       },
       "$defs": {
-        "step": {
+        "section": {
           "type": "object",
           "properties": {
-            "parts": {
+            "pieces": {
               "type": "array",
               "x-entry-key": "id"
             }
@@ -430,28 +430,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -459,15 +459,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -479,36 +479,36 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
     "schema": {
       "type": "object",
       "properties": {
-        "variables": {
+        "entries": {
           "type": "array",
-          "x-entry-key": "symbol"
+          "x-entry-key": "key"
         },
-        "laws": {
+        "groups": {
           "type": "array",
           "x-entry-key": [
             "name",
-            "of"
+            "alias"
           ]
         },
-        "steps": {
+        "sections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/step"
+            "$ref": "#/$defs/section"
           }
         }
       },
       "$defs": {
-        "step": {
+        "section": {
           "type": "object",
           "properties": {
-            "parts": {
+            "pieces": {
               "type": "array",
               "x-entry-key": "id"
             }
@@ -517,17 +517,17 @@
       }
     },
     "path": [
-      "variables",
+      "entries",
       1,
-      "signature",
+      "values",
       1
     ],
-    "locus": "/variables/symbol=u/signature/1",
+    "locus": "/entries/key=u/values/1",
     "resolution": {
       "path": [
-        "variables",
+        "entries",
         1,
-        "signature",
+        "values",
         1
       ],
       "unresolved": []
@@ -542,28 +542,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "x=y"
+          "key": "x=y"
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -571,15 +571,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -591,36 +591,36 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
     "schema": {
       "type": "object",
       "properties": {
-        "variables": {
+        "entries": {
           "type": "array",
-          "x-entry-key": "symbol"
+          "x-entry-key": "key"
         },
-        "laws": {
+        "groups": {
           "type": "array",
           "x-entry-key": [
             "name",
-            "of"
+            "alias"
           ]
         },
-        "steps": {
+        "sections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/step"
+            "$ref": "#/$defs/section"
           }
         }
       },
       "$defs": {
-        "step": {
+        "section": {
           "type": "object",
           "properties": {
-            "parts": {
+            "pieces": {
               "type": "array",
               "x-entry-key": "id"
             }
@@ -629,17 +629,17 @@
       }
     },
     "path": [
-      "variables",
+      "entries",
       2,
-      "signature",
+      "values",
       1
     ],
-    "locus": "/variables/symbol=u/signature/1",
+    "locus": "/entries/key=u/values/1",
     "resolution": {
       "path": [
-        "variables",
+        "entries",
         2,
-        "signature",
+        "values",
         1
       ],
       "unresolved": []
@@ -654,28 +654,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -683,15 +683,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -703,16 +703,16 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
-    "locus": "/variables/1/signature/0",
+    "locus": "/entries/1/values/0",
     "resolution": {
       "path": [
-        "variables",
+        "entries",
         1,
-        "signature",
+        "values",
         0
       ],
       "unresolved": []
@@ -727,28 +727,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -756,15 +756,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -776,36 +776,36 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
     "schema": {
       "type": "object",
       "properties": {
-        "variables": {
+        "entries": {
           "type": "array",
-          "x-entry-key": "symbol"
+          "x-entry-key": "key"
         },
-        "laws": {
+        "groups": {
           "type": "array",
           "x-entry-key": [
             "name",
-            "of"
+            "alias"
           ]
         },
-        "steps": {
+        "sections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/step"
+            "$ref": "#/$defs/section"
           }
         }
       },
       "$defs": {
-        "step": {
+        "section": {
           "type": "object",
           "properties": {
-            "parts": {
+            "pieces": {
               "type": "array",
               "x-entry-key": "id"
             }
@@ -814,13 +814,13 @@
       }
     },
     "path": [
-      "variables",
+      "entries",
       2
     ],
-    "locus": "/variables/symbol=a~1b~0c",
+    "locus": "/entries/key=a~1b~0c",
     "resolution": {
       "path": [
-        "variables",
+        "entries",
         2
       ],
       "unresolved": []
@@ -835,28 +835,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -864,15 +864,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -884,36 +884,36 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
     "schema": {
       "type": "object",
       "properties": {
-        "variables": {
+        "entries": {
           "type": "array",
-          "x-entry-key": "symbol"
+          "x-entry-key": "key"
         },
-        "laws": {
+        "groups": {
           "type": "array",
           "x-entry-key": [
             "name",
-            "of"
+            "alias"
           ]
         },
-        "steps": {
+        "sections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/step"
+            "$ref": "#/$defs/section"
           }
         }
       },
       "$defs": {
-        "step": {
+        "section": {
           "type": "object",
           "properties": {
-            "parts": {
+            "pieces": {
               "type": "array",
               "x-entry-key": "id"
             }
@@ -922,13 +922,13 @@
       }
     },
     "path": [
-      "variables",
+      "entries",
       3
     ],
-    "locus": "/variables/symbol=x=y",
+    "locus": "/entries/key=x=y",
     "resolution": {
       "path": [
-        "variables",
+        "entries",
         3
       ],
       "unresolved": []
@@ -943,28 +943,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -972,15 +972,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -992,36 +992,36 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
     "schema": {
       "type": "object",
       "properties": {
-        "variables": {
+        "entries": {
           "type": "array",
-          "x-entry-key": "symbol"
+          "x-entry-key": "key"
         },
-        "laws": {
+        "groups": {
           "type": "array",
           "x-entry-key": [
             "name",
-            "of"
+            "alias"
           ]
         },
-        "steps": {
+        "sections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/step"
+            "$ref": "#/$defs/section"
           }
         }
       },
       "$defs": {
-        "step": {
+        "section": {
           "type": "object",
           "properties": {
-            "parts": {
+            "pieces": {
               "type": "array",
               "x-entry-key": "id"
             }
@@ -1030,14 +1030,14 @@
       }
     },
     "path": [
-      "variables",
+      "entries",
       1,
       "title"
     ],
-    "locus": "/variables/symbol=u/title",
+    "locus": "/entries/key=u/title",
     "resolution": {
       "path": [
-        "variables",
+        "entries",
         1
       ],
       "unresolved": [
@@ -1054,28 +1054,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -1083,15 +1083,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -1103,36 +1103,36 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
     "schema": {
       "type": "object",
       "properties": {
-        "variables": {
+        "entries": {
           "type": "array",
-          "x-entry-key": "symbol"
+          "x-entry-key": "key"
         },
-        "laws": {
+        "groups": {
           "type": "array",
           "x-entry-key": [
             "name",
-            "of"
+            "alias"
           ]
         },
-        "steps": {
+        "sections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/step"
+            "$ref": "#/$defs/section"
           }
         }
       },
       "$defs": {
-        "step": {
+        "section": {
           "type": "object",
           "properties": {
-            "parts": {
+            "pieces": {
               "type": "array",
               "x-entry-key": "id"
             }
@@ -1141,13 +1141,13 @@
       }
     },
     "path": [
-      "laws",
+      "groups",
       0
     ],
-    "locus": "/laws/0",
+    "locus": "/groups/0",
     "resolution": {
       "path": [
-        "laws",
+        "groups",
         0
       ],
       "unresolved": []
@@ -1162,28 +1162,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -1191,15 +1191,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -1211,14 +1211,14 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
-    "locus": "/laws/name=n1",
+    "locus": "/groups/name=n1",
     "resolution": {
       "path": [
-        "laws"
+        "groups"
       ],
       "unresolved": [
         "name=n1"
@@ -1234,28 +1234,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -1263,15 +1263,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -1283,36 +1283,36 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
     "schema": {
       "type": "object",
       "properties": {
-        "variables": {
+        "entries": {
           "type": "array",
-          "x-entry-key": "symbol"
+          "x-entry-key": "key"
         },
-        "laws": {
+        "groups": {
           "type": "array",
           "x-entry-key": [
             "name",
-            "of"
+            "alias"
           ]
         },
-        "steps": {
+        "sections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/step"
+            "$ref": "#/$defs/section"
           }
         }
       },
       "$defs": {
-        "step": {
+        "section": {
           "type": "object",
           "properties": {
-            "parts": {
+            "pieces": {
               "type": "array",
               "x-entry-key": "id"
             }
@@ -1321,13 +1321,13 @@
       }
     },
     "path": [
-      "laws",
+      "groups",
       2
     ],
-    "locus": "/laws/of=q",
+    "locus": "/groups/alias=q",
     "resolution": {
       "path": [
-        "laws",
+        "groups",
         2
       ],
       "unresolved": []
@@ -1342,28 +1342,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -1371,15 +1371,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -1391,36 +1391,36 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
     "schema": {
       "type": "object",
       "properties": {
-        "variables": {
+        "entries": {
           "type": "array",
-          "x-entry-key": "symbol"
+          "x-entry-key": "key"
         },
-        "laws": {
+        "groups": {
           "type": "array",
           "x-entry-key": [
             "name",
-            "of"
+            "alias"
           ]
         },
-        "steps": {
+        "sections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/step"
+            "$ref": "#/$defs/section"
           }
         }
       },
       "$defs": {
-        "step": {
+        "section": {
           "type": "object",
           "properties": {
-            "parts": {
+            "pieces": {
               "type": "array",
               "x-entry-key": "id"
             }
@@ -1429,13 +1429,13 @@
       }
     },
     "path": [
-      "laws",
+      "groups",
       3
     ],
-    "locus": "/laws/3",
+    "locus": "/groups/3",
     "resolution": {
       "path": [
-        "laws",
+        "groups",
         3
       ],
       "unresolved": []
@@ -1450,28 +1450,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -1479,15 +1479,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -1499,36 +1499,36 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
     "schema": {
       "type": "object",
       "properties": {
-        "variables": {
+        "entries": {
           "type": "array",
-          "x-entry-key": "symbol"
+          "x-entry-key": "key"
         },
-        "laws": {
+        "groups": {
           "type": "array",
           "x-entry-key": [
             "name",
-            "of"
+            "alias"
           ]
         },
-        "steps": {
+        "sections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/step"
+            "$ref": "#/$defs/section"
           }
         }
       },
       "$defs": {
-        "step": {
+        "section": {
           "type": "object",
           "properties": {
-            "parts": {
+            "pieces": {
               "type": "array",
               "x-entry-key": "id"
             }
@@ -1537,17 +1537,17 @@
       }
     },
     "path": [
-      "steps",
+      "sections",
       0,
-      "parts",
+      "pieces",
       0
     ],
-    "locus": "/steps/0/parts/id=3",
+    "locus": "/sections/0/pieces/id=3",
     "resolution": {
       "path": [
-        "steps",
+        "sections",
         0,
-        "parts",
+        "pieces",
         0
       ],
       "unresolved": []
@@ -1562,28 +1562,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -1591,15 +1591,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -1611,16 +1611,16 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
-    "locus": "/steps/0/parts/3",
+    "locus": "/sections/0/pieces/3",
     "resolution": {
       "path": [
-        "steps",
+        "sections",
         0,
-        "parts"
+        "pieces"
       ],
       "unresolved": [
         "3"
@@ -1636,28 +1636,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -1665,15 +1665,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -1685,14 +1685,14 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
-    "locus": "/variables/01",
+    "locus": "/entries/01",
     "resolution": {
       "path": [
-        "variables"
+        "entries"
       ],
       "unresolved": [
         "01"
@@ -1708,28 +1708,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -1737,15 +1737,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -1757,14 +1757,14 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
-    "locus": "/variables/u",
+    "locus": "/entries/u",
     "resolution": {
       "path": [
-        "variables"
+        "entries"
       ],
       "unresolved": [
         "u"
@@ -1780,28 +1780,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -1809,15 +1809,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -1829,17 +1829,17 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
-    "locus": "/variables/symbol=w",
+    "locus": "/entries/key=w",
     "resolution": {
       "path": [
-        "variables"
+        "entries"
       ],
       "unresolved": [
-        "symbol=w"
+        "key=w"
       ]
     }
   },
@@ -1852,28 +1852,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -1881,15 +1881,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -1901,36 +1901,36 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },
     "schema": {
       "type": "object",
       "properties": {
-        "variables": {
+        "entries": {
           "type": "array",
-          "x-entry-key": "symbol"
+          "x-entry-key": "key"
         },
-        "laws": {
+        "groups": {
           "type": "array",
           "x-entry-key": [
             "name",
-            "of"
+            "alias"
           ]
         },
-        "steps": {
+        "sections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/step"
+            "$ref": "#/$defs/section"
           }
         }
       },
       "$defs": {
-        "step": {
+        "section": {
           "type": "object",
           "properties": {
-            "parts": {
+            "pieces": {
               "type": "array",
               "x-entry-key": "id"
             }
@@ -1960,28 +1960,28 @@
         "c~d": 1
       },
       "a=b": 2,
-      "variables": [
+      "entries": [
         {
-          "symbol": "v",
-          "signature": [
+          "key": "v",
+          "values": [
             "x"
           ]
         },
         {
-          "symbol": "u",
-          "signature": [
+          "key": "u",
+          "values": [
             "a",
             "b"
           ]
         },
         {
-          "symbol": "a/b~c"
+          "key": "a/b~c"
         },
         {
-          "symbol": "x=y"
+          "key": "x=y"
         }
       ],
-      "laws": [
+      "groups": [
         {
           "name": "n1"
         },
@@ -1989,15 +1989,15 @@
           "name": "n1"
         },
         {
-          "of": "q"
+          "alias": "q"
         },
         {
           "name": ""
         }
       ],
-      "steps": [
+      "sections": [
         {
-          "parts": [
+          "pieces": [
             {
               "id": "3"
             },
@@ -2009,7 +2009,7 @@
       ],
       "other": [
         {
-          "symbol": "s"
+          "key": "s"
         }
       ]
     },

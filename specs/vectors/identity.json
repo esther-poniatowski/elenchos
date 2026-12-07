@@ -135,9 +135,9 @@
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "schema-conformance",
+                  "id": "example-schema",
                   "shortDescription": {
-                    "text": "the rule schema-conformance"
+                    "text": "the rule example-schema"
                   },
                   "defaultConfiguration": {
                     "level": "error"
@@ -149,7 +149,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "schema-conformance",
+              "ruleId": "example-schema",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -158,7 +158,7 @@
                 {
                   "physicalLocation": {
                     "artifactLocation": {
-                      "uri": "records/arg-ab12.yml",
+                      "uri": "records/item-ab12.yml",
                       "uriBaseId": "SRCROOT"
                     },
                     "region": {
@@ -168,7 +168,7 @@
                   },
                   "logicalLocations": [
                     {
-                      "name": "id:arg-ab12#/relations/2/target"
+                      "name": "id:item-ab12#/links/2/target"
                     }
                   ]
                 }
@@ -183,9 +183,9 @@
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "schema-conformance",
+                  "id": "example-schema",
                   "shortDescription": {
-                    "text": "the rule schema-conformance"
+                    "text": "the rule example-schema"
                   },
                   "defaultConfiguration": {
                     "level": "error"
@@ -197,7 +197,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "schema-conformance",
+              "ruleId": "example-schema",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -206,7 +206,7 @@
                 {
                   "physicalLocation": {
                     "artifactLocation": {
-                      "uri": "records/arg-ab12.yml",
+                      "uri": "records/item-ab12.yml",
                       "uriBaseId": "SRCROOT"
                     },
                     "region": {
@@ -216,7 +216,7 @@
                   },
                   "logicalLocations": [
                     {
-                      "name": "id:arg-ab12#/relations/2/target"
+                      "name": "id:item-ab12#/links/2/target"
                     }
                   ]
                 }
@@ -227,8 +227,8 @@
       ]
     },
     "expected": [
-      "lab|schema-conformance|id:arg-ab12|/relations/2/target",
-      "lab-other|schema-conformance|id:arg-ab12|/relations/2/target"
+      "lab|example-schema|id:item-ab12|/links/2/target",
+      "lab-other|example-schema|id:item-ab12|/links/2/target"
     ]
   },
   {
@@ -905,9 +905,9 @@
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "existing-references",
+                  "id": "example-required",
                   "shortDescription": {
-                    "text": "the rule existing-references"
+                    "text": "the rule example-required"
                   },
                   "defaultConfiguration": {
                     "level": "error"
@@ -919,7 +919,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "existing-references",
+              "ruleId": "example-required",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -928,7 +928,7 @@
                 {
                   "physicalLocation": {
                     "artifactLocation": {
-                      "uri": "records/arg.yml",
+                      "uri": "records/item.yml",
                       "uriBaseId": "SRCROOT"
                     },
                     "region": {
@@ -938,14 +938,14 @@
                   },
                   "logicalLocations": [
                     {
-                      "name": "path:records/arg.yml#/relations/0/target"
+                      "name": "path:records/item.yml#/links/0/target"
                     }
                   ]
                 }
               ]
             },
             {
-              "ruleId": "existing-references",
+              "ruleId": "example-required",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -954,13 +954,13 @@
                 {
                   "physicalLocation": {
                     "artifactLocation": {
-                      "uri": "records/arg.yml",
+                      "uri": "records/item.yml",
                       "uriBaseId": "SRCROOT"
                     }
                   },
                   "logicalLocations": [
                     {
-                      "name": "path:records/arg.yml#/summary"
+                      "name": "path:records/item.yml#/title"
                     }
                   ]
                 }
@@ -971,8 +971,8 @@
       ]
     },
     "expected": [
-      "lab|existing-references|path:records/arg.yml|/relations/0/target",
-      "lab|existing-references|path:records/arg.yml|/summary"
+      "lab|example-required|path:records/item.yml|/links/0/target",
+      "lab|example-required|path:records/item.yml|/title"
     ]
   },
   {
@@ -1085,9 +1085,9 @@
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "unique-identifiers",
+                  "id": "example-unique",
                   "shortDescription": {
-                    "text": "the rule unique-identifiers"
+                    "text": "the rule example-unique"
                   },
                   "defaultConfiguration": {
                     "level": "error"
@@ -1104,7 +1104,7 @@
           ],
           "results": [
             {
-              "ruleId": "unique-identifiers",
+              "ruleId": "example-unique",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1130,7 +1130,7 @@
       ]
     },
     "expected": [
-      "lab|unique-identifiers|path:records/a.yml"
+      "lab|example-unique|path:records/a.yml"
     ]
   },
   {
@@ -1147,9 +1147,9 @@
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "vocabulary/unresolved",
+                  "id": "example/unresolved",
                   "shortDescription": {
-                    "text": "the rule vocabulary/unresolved"
+                    "text": "the rule example/unresolved"
                   },
                   "defaultConfiguration": {
                     "level": "error"
@@ -1161,7 +1161,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "vocabulary/unresolved",
+              "ruleId": "example/unresolved",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1170,7 +1170,7 @@
                 {
                   "physicalLocation": {
                     "artifactLocation": {
-                      "uri": "specs/model.yml",
+                      "uri": "data/items.yml",
                       "uriBaseId": "SRCROOT"
                     },
                     "region": {
@@ -1180,7 +1180,7 @@
                   },
                   "logicalLocations": [
                     {
-                      "name": "path:specs/model.yml#/variables/symbol=u/signature/1"
+                      "name": "path:data/items.yml#/entries/key=u/values/1"
                     }
                   ]
                 }
@@ -1191,7 +1191,7 @@
       ]
     },
     "expected": [
-      "lab|vocabulary/unresolved|path:specs/model.yml|/variables/symbol=u/signature/1"
+      "lab|example/unresolved|path:data/items.yml|/entries/key=u/values/1"
     ]
   }
 ]

@@ -398,11 +398,11 @@ def resolve_locus(document: Any, locus: str) -> Resolution | None:
 
     Examples
     --------
-    >>> document = {"variables": [{"symbol": "v"}, {"symbol": "u", "signature": ["a", "b"]}]}
-    >>> resolve_locus(document, "/variables/symbol=u/signature/1")
-    Resolution(path=('variables', 1, 'signature', 1), unresolved=())
-    >>> resolve_locus(document, "/variables/symbol=u/title")
-    Resolution(path=('variables', 1), unresolved=('title',))
+    >>> document = {"entries": [{"key": "v"}, {"key": "u", "values": ["a", "b"]}]}
+    >>> resolve_locus(document, "/entries/key=u/values/1")
+    Resolution(path=('entries', 1, 'values', 1), unresolved=())
+    >>> resolve_locus(document, "/entries/key=u/title")
+    Resolution(path=('entries', 1), unresolved=('title',))
     """
     if locus and not locus.startswith("/"):
         return None
@@ -455,10 +455,10 @@ class EntryKeys:
 
         Examples
         --------
-        >>> document = {"variables": [{"symbol": "u", "signature": ["a", "b"]}]}
-        >>> keys = EntryKeys(document, {id(document["variables"]): ("symbol",)})
-        >>> keys.locus(["variables", 0, "signature", 1])
-        '/variables/symbol=u/signature/1'
+        >>> document = {"entries": [{"key": "u", "values": ["a", "b"]}]}
+        >>> keys = EntryKeys(document, {id(document["entries"]): ("key",)})
+        >>> keys.locus(["entries", 0, "values", 1])
+        '/entries/key=u/values/1'
         """
         steps: list[Segment] = []
         node = self.document
@@ -516,10 +516,10 @@ def entry_keys(
 
     Examples
     --------
-    >>> schema = {"properties": {"variables": {"type": "array", "x-entry-key": "symbol"}}}
-    >>> document = {"variables": [{"symbol": "u"}]}
-    >>> entry_keys(document, schema).locus(["variables", 0])
-    '/variables/symbol=u'
+    >>> schema = {"properties": {"entries": {"type": "array", "x-entry-key": "key"}}}
+    >>> document = {"entries": [{"key": "u"}]}
+    >>> entry_keys(document, schema).locus(["entries", 0])
+    '/entries/key=u'
     """
     keys, _ = keyed_validation(document, schema, registry)
     return keys

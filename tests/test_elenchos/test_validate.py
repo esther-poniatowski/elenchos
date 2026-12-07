@@ -28,10 +28,10 @@ ITEM = {
         "_schema": {"const": "test:item@1"},
         "title": {"type": "string"},
         "tag": {"type": "string", "pattern": "^[a-z]+$"},
-        "variables": {
+        "entries": {
             "type": "array",
-            "x-entry-key": "symbol",
-            "items": {"$ref": "https://example.org/schemas/common.schema.json#/$defs/variable"},
+            "x-entry-key": "key",
+            "items": {"$ref": "https://example.org/schemas/common.schema.json#/$defs/entry"},
         },
     },
 }
@@ -39,10 +39,10 @@ COMMON = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://example.org/schemas/common.schema.json",
     "$defs": {
-        "variable": {
+        "entry": {
             "type": "object",
-            "required": ["symbol"],
-            "properties": {"symbol": {"type": "string"}, "rank": {"type": "integer"}},
+            "required": ["key"],
+            "properties": {"key": {"type": "string"}, "rank": {"type": "integer"}},
         }
     },
 }
@@ -64,11 +64,8 @@ exclude:
     - /specs/
 """
 RECORDS = {
-    "good.yml": "_schema: test:item@1\ntitle: Good\nvariables:\n  - symbol: u\n    rank: 1\n",
-    "bad.yml": (
-        "_schema: test:item@1\nextra: 1\nvariables:\n  - symbol: v\n  - symbol: u\n"
-        "    rank: high\n"
-    ),
+    "good.yml": "_schema: test:item@1\ntitle: Good\nentries:\n  - key: u\n    rank: 1\n",
+    "bad.yml": "_schema: test:item@1\nextra: 1\nentries:\n  - key: v\n  - key: u\n    rank: high\n",
     "malformed.yml": "_schema: Not A Contract\n",
     "unregistered.yml": "_schema: test:other@1\ntitle: Other\n",
     "unbound.yml": "title: no binding\n",
@@ -108,7 +105,7 @@ def test_each_record_is_validated_against_its_bound_schema(tmp_path: Path) -> No
         (UNREGISTERED, "path:anagraphe.yml", "/_schema", "anagraphe:configuration@3", (1, 10)),
         (INVALID, "path:bad.yml", "/title", "required", None),
         (INVALID, "path:bad.yml", "/extra", "additionalProperties", (2, 8)),
-        (INVALID, "path:bad.yml", "/variables/symbol=u/rank", "type", (6, 11)),
+        (INVALID, "path:bad.yml", "/entries/key=u/rank", "type", (6, 11)),
         (MALFORMED, "path:malformed.yml", "/_schema", "Not A Contract", (1, 10)),
         (INVALID, "path:newline.json", "/tag", "pattern", (1, 49)),
         (UNREGISTERED, "path:unregistered.yml", "/_schema", "test:other@1", (1, 10)),
@@ -129,7 +126,7 @@ def test_the_log_conforms_to_the_profile(tmp_path: Path) -> None:
     log = sarif_log(validate_repository(consumer(tmp_path)))
     assert violations(log) == []
     assert log["runs"][0]["tool"]["driver"]["name"] == TOOL
-    assert "elenchos-validate|record/invalid|path:bad.yml|/variables/symbol=u/rank|type" in (
+    assert "elenchos-validate|record/invalid|path:bad.yml|/entries/key=u/rank|type" in (
         identities(log)
     )
 
