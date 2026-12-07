@@ -44,17 +44,17 @@ suppressions = "specs/suppressions.json"
 block = ["error"]
 
 [policy.rules]
-"lab|glossary/undeclared-concept" = []
+"lab|example/undeclared-term" = []
 
 [renames.rules]
 "lab|links/broken" = "lab-other|references/broken"
 
 [checks.links]
-command = ["python", "utils/scripts/check_links.py", "--format", "sarif", "--output", "{log}"]
+command = ["python", "scripts/check_links.py", "--format", "sarif", "--output", "{log}"]
 scope = "paths"
 
-[checks.glossary]
-command = ["python", "utils/scripts/check_glossary.py", "--format", "sarif", "--output", "{log}"]
+[checks.terms]
+command = ["python", "scripts/check_terms.py", "--format", "sarif", "--output", "{log}"]
 exit_codes = [0, 1]
 block = ["error", "warning"]
 ```

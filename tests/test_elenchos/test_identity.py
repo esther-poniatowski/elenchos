@@ -124,10 +124,10 @@ def test_two_tools_with_one_rule_at_one_locus_stay_distinct() -> None:
     ]
 
 
-def test_finding_of_the_vault_without_region() -> None:
-    """A folder of the vault without physical location yields the resource alone, ordered first."""
-    planted = result("path:projects/x/")
-    assert str(identity_of(planted, "lab")) == "lab|links/broken|path:projects/x/"
+def test_finding_on_a_folder_without_region() -> None:
+    """A folder without physical location yields the resource alone, ordered first."""
+    planted = result("path:docs/guides/")
+    assert str(identity_of(planted, "lab")) == "lab|links/broken|path:docs/guides/"
     assert order_key(planted) == (0, 0, "broken link")
 
 
@@ -256,11 +256,11 @@ def test_split_location_name_rejects_names_never_written(name: str) -> None:
 
 def test_write_identity_sets_both_keys() -> None:
     """The identity goes to `fingerprints`, the discriminator to `partialFingerprints`."""
-    planted = result("path:n.md#term:competition", 3)
-    identity = Identity("lab", "links/broken", "path:n.md", "term:competition", "Competition")
+    planted = result("path:n.md#term:alpha", 3)
+    identity = Identity("lab", "links/broken", "path:n.md", "term:alpha", "Alpha")
     write_identity(planted, identity)
     assert planted["fingerprints"] == {FINGERPRINT_KEY: str(identity)}
-    assert planted["partialFingerprints"] == {DISCRIMINATOR_KEY: "Competition"}
+    assert planted["partialFingerprints"] == {DISCRIMINATOR_KEY: "Alpha"}
 
 
 def test_write_identity_omits_an_empty_discriminator() -> None:

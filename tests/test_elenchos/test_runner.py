@@ -152,8 +152,8 @@ def test_levels_block_by_rule_then_check_then_default(tmp_path: Path) -> None:
     _, report = gate(consumer(tmp_path))
     found = verdicts(report)
     assert found["linker|links/style|path:a.md"] == (False, False)
-    assert found["terms|terms/forbidden|path:c.md|term:competition"] == (False, True)
-    assert found["terms|terms/advice|path:c.md|term:rivalry"] == (False, False)
+    assert found["terms|terms/forbidden|path:c.md|term:alpha"] == (False, True)
+    assert found["terms|terms/advice|path:c.md|term:beta"] == (False, False)
     assert found["terms|terms/hint|path:c.md"] == (False, False)
 
 
@@ -450,7 +450,7 @@ def test_cli_exits_0_when_every_blocking_result_is_suppressed(tmp_path: Path) ->
             UNSUPPRESSED,
             FIRST_OCCURRENCE,
             SECOND_OCCURRENCE,
-            "terms|terms/forbidden|path:c.md|term:competition",
+            "terms|terms/forbidden|path:c.md|term:alpha",
         )
     ]
     outcome = invoke(consumer(tmp_path, entries=entries))

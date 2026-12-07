@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   accordingly, and every other component stays. The rejected vectors and the nonconforming vector
   `property-of-another-tool` take the same names. A consumer that runs the vectors at a former
   tag keeps the former names; the tarball of `@elenchos/profile` ships no vector.
+- The identity vectors replace the rules, paths, identifiers and terms taken from a consumer by
+  neutral samples, such as `example/forbidden-term`, `docs/guides/` and `id:sample-record`, and
+  their expected identities change accordingly. Each sample keeps what its vector checks. The case
+  `vault-folder` is renamed `folder-resource`.
 
 ## [0.1.0] - 2026-12-07
 

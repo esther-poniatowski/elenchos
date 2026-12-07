@@ -232,8 +232,8 @@
     ]
   },
   {
-    "case": "vault-folder",
-    "description": "a finding of the vault about a folder, without region",
+    "case": "folder-resource",
+    "description": "a finding about a folder, without region",
     "log": {
       "version": "2.1.0",
       "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
@@ -245,9 +245,9 @@
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "structure/missing-kind",
+                  "id": "example/missing-file",
                   "shortDescription": {
-                    "text": "the rule structure/missing-kind"
+                    "text": "the rule example/missing-file"
                   },
                   "defaultConfiguration": {
                     "level": "error"
@@ -259,7 +259,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "structure/missing-kind",
+              "ruleId": "example/missing-file",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -268,13 +268,13 @@
                 {
                   "physicalLocation": {
                     "artifactLocation": {
-                      "uri": "projects/x/",
+                      "uri": "docs/guides/",
                       "uriBaseId": "SRCROOT"
                     }
                   },
                   "logicalLocations": [
                     {
-                      "name": "path:projects/x/"
+                      "name": "path:docs/guides/"
                     }
                   ]
                 }
@@ -285,7 +285,7 @@
       ]
     },
     "expected": [
-      "lab|structure/missing-kind|path:projects/x/"
+      "lab|example/missing-file|path:docs/guides/"
     ]
   },
   {
@@ -302,9 +302,9 @@
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "metadata-options/stale-metadata-options",
+                  "id": "example-schemas/stale-schema",
                   "shortDescription": {
-                    "text": "the rule metadata-options/stale-metadata-options"
+                    "text": "the rule example-schemas/stale-schema"
                   },
                   "defaultConfiguration": {
                     "level": "error"
@@ -316,7 +316,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "metadata-options/stale-metadata-options",
+              "ruleId": "example-schemas/stale-schema",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -325,13 +325,13 @@
                 {
                   "physicalLocation": {
                     "artifactLocation": {
-                      "uri": "utils/schemas/metadata-options.schema.yaml",
+                      "uri": "config/schemas/example-options.schema.yaml",
                       "uriBaseId": "SRCROOT"
                     }
                   },
                   "logicalLocations": [
                     {
-                      "name": "path:utils/schemas/metadata-options.schema.yaml"
+                      "name": "path:config/schemas/example-options.schema.yaml"
                     }
                   ]
                 }
@@ -342,7 +342,7 @@
       ]
     },
     "expected": [
-      "lab|metadata-options/stale-metadata-options|path:utils/schemas/metadata-options.schema.yaml"
+      "lab|example-schemas/stale-schema|path:config/schemas/example-options.schema.yaml"
     ]
   },
   {
@@ -359,9 +359,9 @@
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "glossary/forbidden-term",
+                  "id": "example/forbidden-term",
                   "shortDescription": {
-                    "text": "the rule glossary/forbidden-term"
+                    "text": "the rule example/forbidden-term"
                   },
                   "defaultConfiguration": {
                     "level": "error"
@@ -373,7 +373,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "glossary/forbidden-term",
+              "ruleId": "example/forbidden-term",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -392,17 +392,17 @@
                   },
                   "logicalLocations": [
                     {
-                      "name": "path:notes/n.md#term:competition"
+                      "name": "path:notes/n.md#term:alpha"
                     }
                   ]
                 }
               ],
               "partialFingerprints": {
-                "discriminator/v1": "Competition"
+                "discriminator/v1": "Alpha"
               }
             },
             {
-              "ruleId": "glossary/forbidden-term",
+              "ruleId": "example/forbidden-term",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -421,17 +421,17 @@
                   },
                   "logicalLocations": [
                     {
-                      "name": "path:notes/n.md#term:competition"
+                      "name": "path:notes/n.md#term:alpha"
                     }
                   ]
                 }
               ],
               "partialFingerprints": {
-                "discriminator/v1": "competition"
+                "discriminator/v1": "alpha"
               }
             },
             {
-              "ruleId": "glossary/forbidden-term",
+              "ruleId": "example/forbidden-term",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -450,17 +450,17 @@
                   },
                   "logicalLocations": [
                     {
-                      "name": "path:notes/n.md#term:competition"
+                      "name": "path:notes/n.md#term:alpha"
                     }
                   ]
                 }
               ],
               "partialFingerprints": {
-                "discriminator/v1": "competition"
+                "discriminator/v1": "alpha"
               }
             },
             {
-              "ruleId": "glossary/forbidden-term",
+              "ruleId": "example/forbidden-term",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -479,13 +479,13 @@
                   },
                   "logicalLocations": [
                     {
-                      "name": "path:notes/n.md#term:competition"
+                      "name": "path:notes/n.md#term:alpha"
                     }
                   ]
                 }
               ],
               "partialFingerprints": {
-                "discriminator/v1": "competition"
+                "discriminator/v1": "alpha"
               }
             }
           ]
@@ -493,10 +493,10 @@
       ]
     },
     "expected": [
-      "lab|glossary/forbidden-term|path:notes/n.md|term:competition|Competition",
-      "lab|glossary/forbidden-term|path:notes/n.md|term:competition|competition|2",
-      "lab|glossary/forbidden-term|path:notes/n.md|term:competition|competition",
-      "lab|glossary/forbidden-term|path:notes/n.md|term:competition|competition|3"
+      "lab|example/forbidden-term|path:notes/n.md|term:alpha|Alpha",
+      "lab|example/forbidden-term|path:notes/n.md|term:alpha|alpha|2",
+      "lab|example/forbidden-term|path:notes/n.md|term:alpha|alpha",
+      "lab|example/forbidden-term|path:notes/n.md|term:alpha|alpha|3"
     ]
   },
   {
@@ -536,7 +536,7 @@
                 {
                   "physicalLocation": {
                     "artifactLocation": {
-                      "uri": "foundations/r.md",
+                      "uri": "docs/r.md",
                       "uriBaseId": "SRCROOT"
                     },
                     "region": {
@@ -546,7 +546,7 @@
                   },
                   "logicalLocations": [
                     {
-                      "name": "path:foundations/r.md#link:overlap.md"
+                      "name": "path:docs/r.md#link:target.md"
                     }
                   ]
                 }
@@ -562,7 +562,7 @@
                 {
                   "physicalLocation": {
                     "artifactLocation": {
-                      "uri": "foundations/r.md",
+                      "uri": "docs/r.md",
                       "uriBaseId": "SRCROOT"
                     },
                     "region": {
@@ -572,7 +572,7 @@
                   },
                   "logicalLocations": [
                     {
-                      "name": "path:foundations/r.md#link:overlap.md"
+                      "name": "path:docs/r.md#link:target.md"
                     }
                   ]
                 }
@@ -583,8 +583,8 @@
       ]
     },
     "expected": [
-      "lab|links/broken|path:foundations/r.md|link:overlap.md||2",
-      "lab|links/broken|path:foundations/r.md|link:overlap.md"
+      "lab|links/broken|path:docs/r.md|link:target.md||2",
+      "lab|links/broken|path:docs/r.md|link:target.md"
     ]
   },
   {
@@ -601,9 +601,9 @@
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "glossary/gloss-form",
+                  "id": "example/label-form",
                   "shortDescription": {
-                    "text": "the rule glossary/gloss-form"
+                    "text": "the rule example/label-form"
                   },
                   "defaultConfiguration": {
                     "level": "error"
@@ -615,7 +615,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "glossary/gloss-form",
+              "ruleId": "example/label-form",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -624,7 +624,7 @@
                 {
                   "physicalLocation": {
                     "artifactLocation": {
-                      "uri": "specs/vocabulary/tasks.yml",
+                      "uri": "data/levels.yml",
                       "uriBaseId": "SRCROOT"
                     },
                     "region": {
@@ -634,7 +634,7 @@
                   },
                   "logicalLocations": [
                     {
-                      "name": "path:specs/vocabulary/tasks.yml#/tasks/priorities/\u23eb/gloss"
+                      "name": "path:data/levels.yml#/levels/symbols/\u23eb/label"
                     }
                   ]
                 }
@@ -645,7 +645,7 @@
       ]
     },
     "expected": [
-      "lab|glossary/gloss-form|path:specs/vocabulary/tasks.yml|/tasks/priorities/\u23eb/gloss"
+      "lab|example/label-form|path:data/levels.yml|/levels/symbols/\u23eb/label"
     ]
   },
   {
@@ -662,9 +662,9 @@
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "glossary/undeclared-concept",
+                  "id": "example/undeclared-term",
                   "shortDescription": {
-                    "text": "the rule glossary/undeclared-concept"
+                    "text": "the rule example/undeclared-term"
                   },
                   "defaultConfiguration": {
                     "level": "warning"
@@ -676,7 +676,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "glossary/undeclared-concept",
+              "ruleId": "example/undeclared-term",
               "level": "warning",
               "message": {
                 "text": "finding"
@@ -685,7 +685,7 @@
                 {
                   "physicalLocation": {
                     "artifactLocation": {
-                      "uri": "audiences/artificial-networks-researchers.yml",
+                      "uri": "records/sample-record.yml",
                       "uriBaseId": "SRCROOT"
                     },
                     "region": {
@@ -695,13 +695,13 @@
                   },
                   "logicalLocations": [
                     {
-                      "name": "id:artificial-networks-researchers#/knowledge/0/undeclared"
+                      "name": "id:sample-record#/entries/0/terms"
                     }
                   ]
                 }
               ],
               "partialFingerprints": {
-                "discriminator/v1": "machine learning"
+                "discriminator/v1": "free text"
               }
             }
           ]
@@ -709,7 +709,7 @@
       ]
     },
     "expected": [
-      "lab|glossary/undeclared-concept|id:artificial-networks-researchers|/knowledge/0/undeclared|machine learning"
+      "lab|example/undeclared-term|id:sample-record|/entries/0/terms|free text"
     ]
   },
   {
