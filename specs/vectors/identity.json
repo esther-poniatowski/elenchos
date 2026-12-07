@@ -131,7 +131,7 @@
         {
           "tool": {
             "driver": {
-              "name": "ekthesis",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
@@ -179,7 +179,7 @@
         {
           "tool": {
             "driver": {
-              "name": "gnomon",
+              "name": "lab-other",
               "version": "0.0.0",
               "rules": [
                 {
@@ -227,8 +227,8 @@
       ]
     },
     "expected": [
-      "ekthesis|schema-conformance|id:arg-ab12|/relations/2/target",
-      "gnomon|schema-conformance|id:arg-ab12|/relations/2/target"
+      "lab|schema-conformance|id:arg-ab12|/relations/2/target",
+      "lab-other|schema-conformance|id:arg-ab12|/relations/2/target"
     ]
   },
   {
@@ -241,7 +241,7 @@
         {
           "tool": {
             "driver": {
-              "name": "geonexus",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
@@ -285,7 +285,7 @@
       ]
     },
     "expected": [
-      "geonexus|structure/missing-kind|path:projects/x/"
+      "lab|structure/missing-kind|path:projects/x/"
     ]
   },
   {
@@ -298,7 +298,7 @@
         {
           "tool": {
             "driver": {
-              "name": "geonexus",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
@@ -342,7 +342,7 @@
       ]
     },
     "expected": [
-      "geonexus|metadata-options/stale-metadata-options|path:utils/schemas/metadata-options.schema.yaml"
+      "lab|metadata-options/stale-metadata-options|path:utils/schemas/metadata-options.schema.yaml"
     ]
   },
   {
@@ -355,7 +355,7 @@
         {
           "tool": {
             "driver": {
-              "name": "geonexus",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
@@ -493,10 +493,10 @@
       ]
     },
     "expected": [
-      "geonexus|glossary/forbidden-term|path:notes/n.md|term:competition|Competition",
-      "geonexus|glossary/forbidden-term|path:notes/n.md|term:competition|competition|2",
-      "geonexus|glossary/forbidden-term|path:notes/n.md|term:competition|competition",
-      "geonexus|glossary/forbidden-term|path:notes/n.md|term:competition|competition|3"
+      "lab|glossary/forbidden-term|path:notes/n.md|term:competition|Competition",
+      "lab|glossary/forbidden-term|path:notes/n.md|term:competition|competition|2",
+      "lab|glossary/forbidden-term|path:notes/n.md|term:competition|competition",
+      "lab|glossary/forbidden-term|path:notes/n.md|term:competition|competition|3"
     ]
   },
   {
@@ -509,7 +509,7 @@
         {
           "tool": {
             "driver": {
-              "name": "geonexus",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
@@ -583,8 +583,8 @@
       ]
     },
     "expected": [
-      "geonexus|links/broken|path:foundations/r.md|link:overlap.md||2",
-      "geonexus|links/broken|path:foundations/r.md|link:overlap.md"
+      "lab|links/broken|path:foundations/r.md|link:overlap.md||2",
+      "lab|links/broken|path:foundations/r.md|link:overlap.md"
     ]
   },
   {
@@ -597,7 +597,7 @@
         {
           "tool": {
             "driver": {
-              "name": "geonexus",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
@@ -645,7 +645,7 @@
       ]
     },
     "expected": [
-      "geonexus|glossary/gloss-form|path:specs/vocabulary/tasks.yml|/tasks/priorities/\u23eb/gloss"
+      "lab|glossary/gloss-form|path:specs/vocabulary/tasks.yml|/tasks/priorities/\u23eb/gloss"
     ]
   },
   {
@@ -658,7 +658,7 @@
         {
           "tool": {
             "driver": {
-              "name": "geonexus",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
@@ -709,7 +709,7 @@
       ]
     },
     "expected": [
-      "geonexus|glossary/undeclared-concept|id:artificial-networks-researchers|/knowledge/0/undeclared|machine learning"
+      "lab|glossary/undeclared-concept|id:artificial-networks-researchers|/knowledge/0/undeclared|machine learning"
     ]
   },
   {
@@ -722,7 +722,7 @@
         {
           "tool": {
             "driver": {
-              "name": "geonexus",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
@@ -770,7 +770,7 @@
       ]
     },
     "expected": [
-      "geonexus|example/key|path:a.yml|/a~1b/c~0d"
+      "lab|example/key|path:a.yml|/a~1b/c~0d"
     ]
   },
   {
@@ -783,7 +783,7 @@
         {
           "tool": {
             "driver": {
-              "name": "geonexus",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
@@ -831,7 +831,7 @@
       ]
     },
     "expected": [
-      "geonexus|anagraphe-x/broken|path:docs/notes#old.md|link:foo%7Cbar.md"
+      "lab|anagraphe-x/broken|path:docs/notes#old.md|link:foo%7Cbar.md"
     ]
   },
   {
@@ -844,7 +844,7 @@
         {
           "tool": {
             "driver": {
-              "name": "geonexus",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
@@ -888,7 +888,7 @@
       ]
     },
     "expected": [
-      "geonexus|example/nfc|path:docs/caf\u00e9.md"
+      "lab|example/nfc|path:docs/caf\u00e9.md"
     ]
   },
   {
@@ -901,7 +901,7 @@
         {
           "tool": {
             "driver": {
-              "name": "ekthesis",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
@@ -971,8 +971,8 @@
       ]
     },
     "expected": [
-      "ekthesis|existing-references|path:records/arg.yml|/relations/0/target",
-      "ekthesis|existing-references|path:records/arg.yml|/summary"
+      "lab|existing-references|path:records/arg.yml|/relations/0/target",
+      "lab|existing-references|path:records/arg.yml|/summary"
     ]
   },
   {
@@ -1081,7 +1081,7 @@
         {
           "tool": {
             "driver": {
-              "name": "ekthesis",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
@@ -1130,7 +1130,7 @@
       ]
     },
     "expected": [
-      "ekthesis|unique-identifiers|path:records/a.yml"
+      "lab|unique-identifiers|path:records/a.yml"
     ]
   },
   {
@@ -1143,7 +1143,7 @@
         {
           "tool": {
             "driver": {
-              "name": "gnomon",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
@@ -1191,7 +1191,7 @@
       ]
     },
     "expected": [
-      "gnomon|vocabulary/unresolved|path:specs/model.yml|/variables/symbol=u/signature/1"
+      "lab|vocabulary/unresolved|path:specs/model.yml|/variables/symbol=u/signature/1"
     ]
   }
 ]

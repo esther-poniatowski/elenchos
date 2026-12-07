@@ -9,7 +9,7 @@
         {
           "tool": {
             "driver": {
-              "name": "geonexus",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
@@ -70,7 +70,7 @@
         {
           "tool": {
             "driver": {
-              "name": "geonexus",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
@@ -131,7 +131,7 @@
         {
           "tool": {
             "driver": {
-              "name": "geonexus",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
@@ -206,7 +206,7 @@
         {
           "tool": {
             "driver": {
-              "name": "geonexus",
+              "name": "lab",
               "version": "0.0.0",
               "rules": []
             }
@@ -226,7 +226,7 @@
         {
           "tool": {
             "driver": {
-              "name": "geonexus",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {

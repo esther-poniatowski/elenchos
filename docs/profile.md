@@ -385,7 +385,7 @@ The test vectors are published data files of the repository, read by the tests o
 - [nonconforming vectors](../specs/vectors/nonconforming.json): each vector holds a log that breaks one rule of a producer, and the JSON Pointer of the node at which the rule fails. The first vector holds the conforming base log of every other vector;
 - [locus vectors](../specs/vectors/loci.json): each vector holds a document, a locus, and the node named by the locus, with the tokens left below it. When a vector also holds a schema and a path, it states the locus written by a producer for that path.
 
-Each vector states its case in `case` and `description`. Non-ASCII and decomposed characters are written as JSON escapes (`\u0301`), so that a reader sees which code points a vector holds. The expected identities were computed by a reference script independent of the implementation of Elenchos, except those of the cases `missing-field`, `partial-run`, `failed-run` and `keyed-entry`, which were computed by hand.
+Each vector states its case in `case` and `description`. Non-ASCII and decomposed characters are written as JSON escapes (`\u0301`), so that a reader sees which code points a vector holds. The expected identities were computed by a reference script independent of the implementation of Elenchos, except those of the cases `missing-field`, `partial-run`, `failed-run` and `keyed-entry`, which were computed by hand. When the sample drivers took the neutral names `lab` and `lab-other`, each expected identity was recomputed with `elenchos.profile.identities`, and checked against its former value with the tool component substituted, since a rename of a driver changes no other component.
 
 ## 7. Unverified and open points
 

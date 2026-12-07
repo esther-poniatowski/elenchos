@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The vectors of the profile name their sample drivers under the neutral namespace `lab`, with
+  `lab-other` for a second tool, in place of the names of tools and consumers that depend on
+  Elenchos. The identity vectors change the tool component of their expected identities
+  accordingly, and every other component stays. The rejected vectors and the nonconforming vector
+  `property-of-another-tool` take the same names. A consumer that runs the vectors at a former
+  tag keeps the former names; the tarball of `@elenchos/profile` ships no vector.
+
 ## [0.1.0] - 2026-12-07
 
 ### Added
