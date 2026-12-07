@@ -280,7 +280,7 @@ In SARIF, a baseline is a *previous run*, and `baselineState` compares the curre
 
 - §3.8.1 [fetch]: "every object defined in this document MAY contain a property named properties whose value is a property bag"; "The property names are hierarchical strings (3.5.4)"; "The components of the property names SHOULD be camelCase strings".
 
-Each property name opens on the name of the driver (`hermeneia/layer`), so the payloads of two tools never collide after the merge.
+Each property name opens on the name of the driver (`lab/layer`), so the payloads of two tools never collide after the merge.
 
 ## 5. Identity string
 

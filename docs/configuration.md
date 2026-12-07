@@ -44,10 +44,10 @@ suppressions = "specs/suppressions.json"
 block = ["error"]
 
 [policy.rules]
-"geonexus|glossary/undeclared-concept" = []
+"lab|glossary/undeclared-concept" = []
 
 [renames.rules]
-"geonexus|links/broken" = "anagraphe|references/broken"
+"lab|links/broken" = "lab-other|references/broken"
 
 [checks.links]
 command = ["python", "utils/scripts/check_links.py", "--format", "sarif", "--output", "{log}"]
@@ -104,7 +104,7 @@ The suppressions file is a JSON file, published as the JSON Schema [suppressions
   "_schema": "elenchos:suppressions@1",
   "suppressions": [
     {
-      "identity": "geonexus|links/broken|path:docs/a.md|link:b.md",
+      "identity": "lab|links/broken|path:docs/a.md|link:b.md",
       "justification": "tolerated when the links checker started gating",
       "date": "2026-10-15",
       "author": "Esther Poniatowski"
