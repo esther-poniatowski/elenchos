@@ -319,10 +319,10 @@ def number_occurrences(occurrences: Sequence[tuple[Identity, OrderKey]]) -> list
 
     Examples
     --------
-    >>> base = Identity("geonexus", "links/broken", "path:r.md", "link:o.md")
+    >>> base = Identity("lab", "links/broken", "path:r.md", "link:o.md")
     >>> numbered = number_occurrences([(base, (30, 1, "")), (base, (12, 1, ""))])
     >>> [str(identity) for identity in numbered]
-    ['geonexus|links/broken|path:r.md|link:o.md||2', 'geonexus|links/broken|path:r.md|link:o.md']
+    ['lab|links/broken|path:r.md|link:o.md||2', 'lab|links/broken|path:r.md|link:o.md']
     """
     for identity, _ in occurrences:
         if identity.ordinal != 1:

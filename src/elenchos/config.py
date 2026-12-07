@@ -41,7 +41,7 @@ Examples
 ...     {
 ...         "_schema": "elenchos:configuration@3",
 ...         "output": "gate.sarif",
-...         "policy": {"block": ["error"], "rules": {"geonexus|links/broken": ["warning"]}},
+...         "policy": {"block": ["error"], "rules": {"lab|links/broken": ["warning"]}},
 ...         "checks": {"links": {"command": ["check-links"], "log": "links.sarif"}},
 ...     },
 ...     Path("/repo/elenchos.toml"),
@@ -49,7 +49,7 @@ Examples
 ... )
 >>> [check.name for check in configuration.checks]
 ['links']
->>> sorted(configuration.policy.blocking_levels("geonexus", "links/broken", configuration.checks[0]))
+>>> sorted(configuration.policy.blocking_levels("lab", "links/broken", configuration.checks[0]))
 ['warning']
 """
 

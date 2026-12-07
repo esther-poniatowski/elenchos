@@ -44,12 +44,12 @@ VALID_SUPPRESSIONS: dict[str, Any] = {
     "_schema": "elenchos:suppressions@1",
     "suppressions": [
         {
-            "identity": "geonexus|links/broken|path:a.md|link:b.md",
+            "identity": "lab|links/broken|path:a.md|link:b.md",
             "justification": "tolerated when the gate started",
             "date": "2026-10-15",
             "author": "Esther Poniatowski",
         },
-        {"identity": "geonexus|links/broken|path:a.md|link:b.md||2", "justification": "twice"},
+        {"identity": "lab|links/broken|path:a.md|link:b.md||2", "justification": "twice"},
     ],
 }
 
@@ -69,7 +69,7 @@ CONFIGURATION_EDITS: dict[str, Callable[[dict[str, Any]], None]] = {
     "old-key": lambda d: (d.pop("_schema"), d.update(version=3)),
     "no-schema": lambda d: d.pop("_schema"),
     "wrong-schema": lambda d: d.update(_schema="elenchos:configuration@2"),
-    "other-tool-schema": lambda d: d.update(_schema="ktisma:configuration@2"),
+    "other-tool-schema": lambda d: d.update(_schema="lab:configuration@2"),
     "unknown-scope": lambda d: d["checks"]["links"].update(scope="all"),
     "bad-rename-rule": lambda d: d.update(renames={"rules": {"a|b": "c"}}),
     "bad-rename-resource": lambda d: d.update(
@@ -307,9 +307,9 @@ def test_invalid_suppressions_are_rejected(case: str) -> None:
 @pytest.mark.parametrize(
     "identity",
     [
-        "geonexus|links/broken|path:a.md|link:b.md|",
-        "geonexus|links/broken|path:a.md|||1",
-        "geonexus|links/broken|a.md",
+        "lab|links/broken|path:a.md|link:b.md|",
+        "lab|links/broken|path:a.md|||1",
+        "lab|links/broken|a.md",
     ],
 )
 def test_non_canonical_identity_is_rejected(identity: str) -> None:

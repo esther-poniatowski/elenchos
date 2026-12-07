@@ -30,12 +30,12 @@ Examples
 ...     {
 ...         "_schema": "elenchos:suppressions@1",
 ...         "suppressions": [
-...             {"identity": "geonexus|links/broken|path:a.md|link:b.md", "justification": "old"}
+...             {"identity": "lab|links/broken|path:a.md|link:b.md", "justification": "old"}
 ...         ],
 ...     },
 ...     Path("suppressions.json"),
 ... )
->>> entries["geonexus|links/broken|path:a.md|link:b.md"].sarif()
+>>> entries["lab|links/broken|path:a.md|link:b.md"].sarif()
 {'kind': 'external', 'status': 'accepted', 'justification': 'old'}
 """
 
@@ -273,11 +273,11 @@ def apply_renames(
 
     Examples
     --------
-    >>> renames = Renames(rules={"geonexus|links/broken": "anagraphe|references/broken"})
-    >>> old = "geonexus|links/broken|path:a.md|link:b.md"
+    >>> renames = Renames(rules={"lab|links/broken": "lab-other|references/broken"})
+    >>> old = "lab|links/broken|path:a.md|link:b.md"
     >>> entries = apply_renames({old: Suppression(old, "old")}, renames, Path("s.json"))
     >>> list(entries)
-    ['anagraphe|references/broken|path:a.md|link:b.md']
+    ['lab-other|references/broken|path:a.md|link:b.md']
     """
     renamed: dict[str, Suppression] = {}
     for text, entry in entries.items():
