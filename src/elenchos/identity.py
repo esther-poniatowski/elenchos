@@ -28,9 +28,9 @@ string is therefore compared code point by code point, and never normalized agai
 
 Examples
 --------
->>> identity = Identity("anagraphe", "references/broken", "path:docs/a.md", "link:b.md")
+>>> identity = Identity("lab", "example/broken", "path:docs/a.md", "link:b.md")
 >>> str(identity)
-'anagraphe|references/broken|path:docs/a.md|link:b.md'
+'lab|example/broken|path:docs/a.md|link:b.md'
 >>> Identity.parse(str(identity)) == identity
 True
 """

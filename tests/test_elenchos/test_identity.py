@@ -183,7 +183,7 @@ def test_moved_findings_keep_distinct_and_stable_identities() -> None:
         Identity("lab", "links/broken", "path:a.md", discriminator="d"),
         Identity("lab", "links/broken", "path:a.md", ordinal=12),
         Identity("lab", "links/broken", "path:a.md", "task:t-1", "d", ordinal=2),
-        Identity("anagraphe", "a/b/c", "id:x%y", "slot:s|t", "é\u0000"),
+        Identity("lab-other", "a/b/c", "id:x%y", "slot:s|t", "é\u0000"),
     ],
 )
 def test_parse_inverts_build(identity: Identity) -> None:

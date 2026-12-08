@@ -9,11 +9,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -27,7 +27,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -68,11 +68,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -86,7 +86,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -127,11 +127,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -159,11 +159,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -176,7 +176,7 @@
           },
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -217,14 +217,14 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0"
             }
           },
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -265,10 +265,10 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -282,7 +282,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -327,7 +327,7 @@
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -341,7 +341,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -382,11 +382,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe\n",
+              "name": "lab\n",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -400,7 +400,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -441,11 +441,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -457,7 +457,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -498,11 +498,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -516,7 +516,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -565,11 +565,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -583,7 +583,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -629,11 +629,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -647,7 +647,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -701,11 +701,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -719,7 +719,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -770,11 +770,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -788,7 +788,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "References/broken",
+              "ruleId": "Example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -829,11 +829,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -847,7 +847,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "none",
               "message": {
                 "text": "finding"
@@ -888,11 +888,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -906,7 +906,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": ""
@@ -947,11 +947,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -965,7 +965,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1007,11 +1007,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -1025,7 +1025,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1067,11 +1067,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -1085,7 +1085,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1129,11 +1129,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -1147,7 +1147,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1191,11 +1191,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -1209,7 +1209,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1253,11 +1253,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -1271,7 +1271,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1315,11 +1315,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -1333,7 +1333,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1358,7 +1358,7 @@
                 }
               ],
               "properties": {
-                "lab/detail": "x"
+                "lab-other/detail": "x"
               }
             }
           ]
@@ -1377,11 +1377,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -1395,7 +1395,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/stale",
+              "ruleId": "example/stale",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1436,11 +1436,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -1454,7 +1454,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1485,11 +1485,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -1503,7 +1503,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1544,11 +1544,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -1562,7 +1562,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1603,11 +1603,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -1621,7 +1621,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1662,11 +1662,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -1680,7 +1680,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1720,11 +1720,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -1738,7 +1738,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1779,11 +1779,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -1797,7 +1797,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1838,11 +1838,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -1856,7 +1856,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1898,11 +1898,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -1916,7 +1916,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1958,11 +1958,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -1976,7 +1976,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -2017,11 +2017,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -2035,7 +2035,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -2076,11 +2076,11 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
                     "text": "a reference names no file"
                   },
@@ -2094,7 +2094,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"

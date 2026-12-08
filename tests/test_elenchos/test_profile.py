@@ -109,6 +109,6 @@ def test_pattern_anchor_matches_only_at_the_end() -> None:
     """The anchor `$` of a pattern rejects a final newline, as ECMA-262 reads it."""
     log = next(vector for vector in NONCONFORMING if vector["case"] == "conforming")["log"]
     edited = json.loads(json.dumps(log))
-    edited["runs"][0]["tool"]["driver"]["name"] = "anagraphe\n"
+    edited["runs"][0]["tool"]["driver"]["name"] = "lab\n"
     assert "/runs/0/tool/driver/name" in [violation.pointer for violation in violations(edited)]
     assert python_pattern("[$]a$") == "[$]a\\Z"

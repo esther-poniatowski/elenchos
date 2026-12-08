@@ -273,11 +273,11 @@ def apply_renames(
 
     Examples
     --------
-    >>> renames = Renames(rules={"lab|links/broken": "lab-other|references/broken"})
+    >>> renames = Renames(rules={"lab|links/broken": "lab-other|example/broken"})
     >>> old = "lab|links/broken|path:a.md|link:b.md"
     >>> entries = apply_renames({old: Suppression(old, "old")}, renames, Path("s.json"))
     >>> list(entries)
-    ['lab-other|references/broken|path:a.md|link:b.md']
+    ['lab-other|example/broken|path:a.md|link:b.md']
     """
     renamed: dict[str, Suppression] = {}
     for text, entry in entries.items():

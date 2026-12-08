@@ -9,13 +9,13 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
-                    "text": "the rule references/broken"
+                    "text": "the rule example/broken"
                   },
                   "defaultConfiguration": {
                     "level": "error"
@@ -27,7 +27,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -57,7 +57,7 @@
       ]
     },
     "expected": [
-      "anagraphe|references/broken|path:docs/a.md|link:b.md"
+      "lab|example/broken|path:docs/a.md|link:b.md"
     ]
   },
   {
@@ -70,13 +70,13 @@
         {
           "tool": {
             "driver": {
-              "name": "anagraphe",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "references/broken",
+                  "id": "example/broken",
                   "shortDescription": {
-                    "text": "the rule references/broken"
+                    "text": "the rule example/broken"
                   },
                   "defaultConfiguration": {
                     "level": "warning"
@@ -88,7 +88,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "references/broken",
+              "ruleId": "example/broken",
               "level": "warning",
               "message": {
                 "text": "target b.md is missing"
@@ -118,7 +118,7 @@
       ]
     },
     "expected": [
-      "anagraphe|references/broken|path:docs/a.md|link:b.md"
+      "lab|example/broken|path:docs/a.md|link:b.md"
     ]
   },
   {
@@ -325,13 +325,13 @@
                 {
                   "physicalLocation": {
                     "artifactLocation": {
-                      "uri": "config/schemas/example-options.schema.yaml",
+                      "uri": "config/schemas/example-items.schema.yaml",
                       "uriBaseId": "SRCROOT"
                     }
                   },
                   "logicalLocations": [
                     {
-                      "name": "path:config/schemas/example-options.schema.yaml"
+                      "name": "path:config/schemas/example-items.schema.yaml"
                     }
                   ]
                 }
@@ -342,7 +342,7 @@
       ]
     },
     "expected": [
-      "lab|example-schemas/stale-schema|path:config/schemas/example-options.schema.yaml"
+      "lab|example-schemas/stale-schema|path:config/schemas/example-items.schema.yaml"
     ]
   },
   {
@@ -634,7 +634,7 @@
                   },
                   "logicalLocations": [
                     {
-                      "name": "path:data/levels.yml#/levels/symbols/\u23eb/label"
+                      "name": "path:data/levels.yml#/levels/symbols/\u2605/label"
                     }
                   ]
                 }
@@ -645,7 +645,7 @@
       ]
     },
     "expected": [
-      "lab|example/label-form|path:data/levels.yml|/levels/symbols/\u23eb/label"
+      "lab|example/label-form|path:data/levels.yml|/levels/symbols/\u2605/label"
     ]
   },
   {
@@ -787,9 +787,9 @@
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "anagraphe-x/broken",
+                  "id": "example-x/broken",
                   "shortDescription": {
-                    "text": "the rule anagraphe-x/broken"
+                    "text": "the rule example-x/broken"
                   },
                   "defaultConfiguration": {
                     "level": "error"
@@ -801,7 +801,7 @@
           "columnKind": "unicodeCodePoints",
           "results": [
             {
-              "ruleId": "anagraphe-x/broken",
+              "ruleId": "example-x/broken",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -831,7 +831,7 @@
       ]
     },
     "expected": [
-      "lab|anagraphe-x/broken|path:docs/notes#old.md|link:foo%7Cbar.md"
+      "lab|example-x/broken|path:docs/notes#old.md|link:foo%7Cbar.md"
     ]
   },
   {
@@ -985,13 +985,13 @@
         {
           "tool": {
             "driver": {
-              "name": "kleisis",
+              "name": "lab",
               "version": "0.0.0",
               "rules": [
                 {
-                  "id": "source/unavailable",
+                  "id": "example/unavailable",
                   "shortDescription": {
-                    "text": "the rule source/unavailable"
+                    "text": "the rule example/unavailable"
                   },
                   "defaultConfiguration": {
                     "level": "error"
@@ -1016,7 +1016,7 @@
           ],
           "results": [
             {
-              "ruleId": "source/unavailable",
+              "ruleId": "example/unavailable",
               "level": "error",
               "message": {
                 "text": "finding"
@@ -1025,19 +1025,19 @@
                 {
                   "physicalLocation": {
                     "artifactLocation": {
-                      "uri": "config/kleisis.yml",
+                      "uri": "config/lab.yml",
                       "uriBaseId": "SRCROOT"
                     }
                   },
                   "logicalLocations": [
                     {
-                      "name": "path:config/kleisis.yml#/dependencies"
+                      "name": "path:config/lab.yml#/dependencies"
                     }
                   ]
                 }
               ],
               "partialFingerprints": {
-                "discriminator/v1": "anagraphe"
+                "discriminator/v1": "lab-other"
               }
             }
           ]
@@ -1045,7 +1045,7 @@
       ]
     },
     "expected": [
-      "kleisis|source/unavailable|path:config/kleisis.yml|/dependencies|anagraphe"
+      "lab|example/unavailable|path:config/lab.yml|/dependencies|lab-other"
     ]
   },
   {
@@ -1058,7 +1058,7 @@
         {
           "tool": {
             "driver": {
-              "name": "kleisis",
+              "name": "lab-other",
               "version": "0.0.0",
               "rules": []
             }

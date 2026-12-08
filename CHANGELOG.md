@@ -23,6 +23,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   taken from tools that depend on Elenchos by neutral ones: rules such as `example-schema` and
   `example/unresolved`, the record `id:item-ab12`, and the keyed lists `entries`, `groups` and
   `sections`, keyed by `key`, `name`, `alias` and `id`. The case names stay.
+- The identity and nonconforming vectors, the doctests of `identity.py` and `suppressions.py` and
+  the tests name no tool that depends on Elenchos, a value held inside a compound included. The
+  drivers become `lab` and `lab-other`, the rules become `example/broken`, `example-x/broken`,
+  `example/stale` and `example/unavailable`, the locus of the vector `partial-run` lies in
+  `config/lab.yml` with the discriminator `lab-other`, and the property of the vector
+  `property-of-another-tool` becomes `lab-other/detail`. The vector `whole-file` names the file
+  `example-items.schema.yaml`, and the vector `non-ascii-pointer` takes the key `★` (U+2605) in
+  place of a symbol taken from a consumer. Each expected identity was recomputed with
+  `elenchos.profile.identities`. Each vector keeps what it checks, and its case name.
 
 ## [0.1.0] - 2026-12-07
 
