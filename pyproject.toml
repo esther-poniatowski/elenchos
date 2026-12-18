@@ -43,7 +43,7 @@ dependencies = [
     # `x-entry-key`.
     "attrs",
     # Hodegos resolves the root of a command and locates `elenchos.toml`.
-    "hodegos<1",
+    "hodegos>=0.1,<1",
 ]
 
 [project.optional-dependencies]
@@ -52,8 +52,8 @@ dependencies = [
 # Elenchos without this extra.
 validate = [
     "pyyaml",
-    "kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@b098f5e4bbabf7a872784fb6974471ad32205269",
-    "anagraphe-read @ git+https://github.com/esther-poniatowski/anagraphe.git@107a80bbae354fa00cd4981369a7ea747857aec2#subdirectory=packages/read-python",
+    "kleisis>=0.2,<1",
+    "anagraphe-read>=0.13,<1",
 ]
 
 

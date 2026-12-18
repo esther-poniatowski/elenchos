@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking.** Elenchos requires Hodegos, and its extra `validate` requires Kleisis and
+  `anagraphe-read`, by version ranges instead of Git commits. pip finds these tools on no index, so
+  a consumer that installs through pip names each of them, and Merismos for the extra, at a commit
+  of its own. The conda recipe now names no Git URL, which conda rejects.
 - The vectors of the profile name their sample drivers under the neutral namespace `lab`, with
   `lab-other` for a second tool, in place of the names of tools and consumers that depend on
   Elenchos. The identity vectors change the tool component of their expected identities

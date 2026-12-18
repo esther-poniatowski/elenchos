@@ -22,9 +22,13 @@ dependencies:
   # CLI
   - typer                  # command line interface
   - rich                   # terminal output formatting
-  # Sibling tools, pinned by commit; pip installs a Git reference, which a conda dependency cannot
-  # name.
+  # Sibling tools, in the ranges of pyproject.toml, pinned at exact commits; pip installs a Git
+  # reference, which a conda dependency cannot name.
   - pip
   - pip:
-      - hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@a151a28010058fda08a652aea345422037ff0d3c
+      - hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@8b79ceea43169478ec1210c5670616b0de665b86
+      # Required by the extra `validate`; Merismos is required by anagraphe-read.
+      - kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@17ffcb6fcb972c5729b318061b97a0f2a28c2d82
+      - merismos @ git+https://github.com/esther-poniatowski/merismos.git@74267731c172676ace9cee9ea224d74d118b1f32
+      - anagraphe-read @ git+https://github.com/esther-poniatowski/anagraphe.git@4d31069a03540b4e8b3081a9c03b58bd9d7c1410#subdirectory=packages/read-python
 variables:
