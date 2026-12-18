@@ -55,7 +55,7 @@ resources:
   "https://example.org/schemas/common.schema.json": "specs/schemas/common.schema.json"
 """
 ANAGRAPHE = """\
-_schema: anagraphe:configuration@3
+_schema: anagraphe:configuration@4
 targets:
   records:
     registry: specs/schema-registry.yml
@@ -102,7 +102,7 @@ def test_each_record_is_validated_against_its_bound_schema(tmp_path: Path) -> No
     outcome = validate_repository(consumer(tmp_path))
     assert outcome.stopped is None
     assert summary(outcome) == [
-        (UNREGISTERED, "path:anagraphe.yml", "/_schema", "anagraphe:configuration@3", (1, 10)),
+        (UNREGISTERED, "path:anagraphe.yml", "/_schema", "anagraphe:configuration@4", (1, 10)),
         (INVALID, "path:bad.yml", "/title", "required", None),
         (INVALID, "path:bad.yml", "/extra", "additionalProperties", (2, 8)),
         (INVALID, "path:bad.yml", "/entries/key=u/rank", "type", (6, 11)),
@@ -139,7 +139,7 @@ def test_a_scope_restricts_the_report(tmp_path: Path) -> None:
 
 def test_a_consumer_without_registry_stops_with_a_failed_run(tmp_path: Path) -> None:
     """Without a schema registry, the check stops, and its log declares the failure."""
-    outcome = validate_repository(consumer(tmp_path, "_schema: anagraphe:configuration@3\n"))
+    outcome = validate_repository(consumer(tmp_path, "_schema: anagraphe:configuration@4\n"))
     assert outcome.stopped is not None and "targets" in outcome.stopped
     log = sarif_log(outcome)
     assert violations(log) == []
@@ -148,7 +148,7 @@ def test_a_consumer_without_registry_stops_with_a_failed_run(tmp_path: Path) -> 
 
 @pytest.mark.parametrize(
     ("anagraphe", "status"),
-    [(ANAGRAPHE, 1), ("_schema: anagraphe:configuration@3\n", 2)],
+    [(ANAGRAPHE, 1), ("_schema: anagraphe:configuration@4\n", 2)],
     ids=["findings", "stopped"],
 )
 def test_exit_status(tmp_path: Path, anagraphe: str, status: int) -> None:
