@@ -10,6 +10,8 @@ Elenchos, under the driver `elenchos-validate`. The specification is `docs/valid
 
 Functions
 ---------
+json_data(value) -> Any
+    Copy a value into the data model of JSON.
 validate_repository(root, scope=None, config=None) -> Outcome
     Validate every bound record of the repository at `root`.
 sarif_log(outcome) -> dict
@@ -25,12 +27,13 @@ Outcome
     The findings of a validation, or the reason that stopped it.
 """
 
+import datetime
 import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
-from typing import Any, Mapping, Sequence
-from urllib.parse import quote
+from typing import Any, Callable, Mapping, Sequence
+from urllib.parse import quote, unquote, urljoin, urlsplit
 
 import yaml  # type: ignore[import-untyped]
 from anagraphe_read import ConfigurationError as AnagrapheConfigurationError
@@ -39,6 +42,7 @@ from jsonschema.exceptions import SchemaError  # type: ignore[import-untyped]
 from kleisis.contracts import is_contract_identifier
 from kleisis.registry import RegistryError, read_registry
 from referencing import Registry, Resource
+from referencing.exceptions import NoSuchResource, Unresolvable
 from referencing.jsonschema import DRAFT202012
 
 from . import __version__
@@ -115,13 +119,86 @@ class Outcome:
     stopped: str | None = None
 
 
+def json_data(value: Any) -> Any:
+    """
+    Copy a value read from YAML or TOML into the data model of JSON, which a schema describes.
+
+    JSON holds no date, and names each property by a string. A date or a time therefore becomes
+    its text in ISO form, and a key of another type becomes its text in JSON.
+
+    Examples
+    --------
+    >>> json_data({"due": [datetime.date(2001, 2, 3)], 2024: 1.5, True: None})
+    {'due': ['2001-02-03'], '2024': 1.5, 'true': None}
+    """
+    if isinstance(value, (datetime.date, datetime.time)):
+        return value.isoformat()
+    if isinstance(value, Mapping):
+        return {_json_key(key): json_data(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [json_data(item) for item in value]
+    return value
+
+
+def _json_key(key: Any) -> str:
+    """Return the text of a key of a mapping."""
+    if isinstance(key, str):
+        return key
+    text = json_data(key)
+    return json.dumps(text) if isinstance(text, (bool, int, float, type(None))) else str(text)
+
+
+def _located(schema: Any, location: str) -> Any:
+    """
+    Copy a schema for Python, with each relative `$ref` written from the URI of its file.
+
+    Kleisis reads a relative `$ref` from the folder of its file, whatever `$id` the file declares.
+    A reference inside the file, which opens on `#`, stays as written, and a relative `$id` at the
+    root is dropped, since the place of the file identifies the schema.
+
+    Examples
+    --------
+    >>> _located({"$id": "a.json", "$ref": "b.json#/x", "not": {"$ref": "#/y"}}, "file:///s/a.json")
+    {'$ref': 'file:///s/b.json#/x', 'not': {'$ref': '#/y'}}
+    """
+
+    def absolute(reference: str) -> bool:
+        return bool(urlsplit(reference).scheme)
+
+    def locate(reference: str) -> str:
+        if reference.startswith("#") or absolute(reference):
+            return reference
+        return urljoin(location, reference)
+
+    copied = python_schema(schema, locate)
+    if isinstance(copied, dict) and not absolute(str(copied.get("$id", ""))):
+        copied.pop("$id", None)
+    return copied
+
+
 def _load(path: Path) -> Any:
-    """Read a JSON or YAML file; raise `ConfigurationError` when it cannot be read."""
+    """Read the schema of a JSON or YAML file, its patterns rewritten for Python and its relative
+    references for its place; raise `ConfigurationError` when the file cannot be read."""
     try:
         text = path.read_text(encoding="utf-8")
-        return json.loads(text) if path.suffix == ".json" else yaml.safe_load(text)
+        schema = json.loads(text) if path.suffix == ".json" else json_data(yaml.safe_load(text))
     except (OSError, UnicodeDecodeError, ValueError, yaml.YAMLError) as error:
         raise ConfigurationError(f"{path}: the schema cannot be read: {error}") from error
+    return _located(schema, path.resolve().as_uri())
+
+
+def _retriever(root: Path) -> Callable[[str], Resource]:
+    """Return the function that reads a schema of the root by the URI of its file."""
+    base = root.resolve()
+
+    def retrieve(uri: str) -> Resource:
+        parts = urlsplit(uri)
+        path = Path(unquote(parts.path)).resolve()
+        if parts.scheme != "file" or not path.is_relative_to(base) or not path.is_file():
+            raise NoSuchResource(uri)
+        return Resource.from_contents(_load(path), default_specification=DRAFT202012)
+
+    return retrieve
 
 
 @dataclass
@@ -143,18 +220,18 @@ class _Schemas:
         resources = [
             (
                 identifier,
-                Resource.from_contents(
-                    python_schema(_load(root / rel)), default_specification=DRAFT202012
-                ),
+                Resource.from_contents(_load(root / rel), default_specification=DRAFT202012),
             )
             for identifier, rel in registry.resources.items()
         ]
-        return cls(root, registry.schemas, Registry().with_resources(resources))
+        # The stubs of referencing declare no argument `retrieve`, which its class takes.
+        schemas: Registry = Registry(retrieve=_retriever(root))  # type: ignore[call-arg]
+        return cls(root, registry.schemas, schemas.with_resources(resources))
 
     def schema(self, contract: str) -> Any:
-        """Return the schema of a registered contract, its patterns rewritten for Python."""
+        """Return the schema of a registered contract."""
         if contract not in self.loaded:
-            self.loaded[contract] = python_schema(_load(self.root / self.contracts[contract]))
+            self.loaded[contract] = _load(self.root / self.contracts[contract])
         return self.loaded[contract]
 
 
@@ -205,10 +282,14 @@ def _record_findings(record: RecordFile, binding: str, schemas: _Schemas) -> lis
     contract = str(value)
     try:
         keys, errors = keyed_validation(
-            dict(record.data), schemas.schema(contract), schemas.registry
+            json_data(record.data), schemas.schema(contract), schemas.registry
         )
     except SchemaError as error:
         raise ConfigurationError(f"the schema of {contract} is invalid: {error.message}") from error
+    except Unresolvable as error:
+        raise ConfigurationError(
+            f"the schema of {contract} holds a reference that reaches no schema: {error.ref}"
+        ) from error
     return [
         finding for error in errors for finding in _error_findings(record, resource, keys, error)
     ]

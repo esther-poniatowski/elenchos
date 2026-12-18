@@ -173,6 +173,78 @@ def test_a_valid_consumer_passes(tmp_path: Path) -> None:
     assert result.output.strip() == "0 findings"
 
 
+DATED = """\
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: {identifier}
+type: object
+properties:
+  due: {{$ref: 'shared/dates.schema.yml#/$defs/day'}}
+  years: {{type: object, patternProperties: {{'^[0-9]+$': {{type: integer}}}}}}
+"""
+"""A YAML schema whose relative reference names a file of a subfolder."""
+
+DATES = """\
+$id: dates.schema.yml
+$defs:
+  day: {$ref: '../text.schema.yml#/$defs/day'}
+"""
+TEXT = """\
+$defs:
+  day: {type: string, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'}
+"""
+
+
+def dated_consumer(root: Path, identifier: str, record: str) -> Path:
+    """Write a consumer whose only contract reaches two neighboring files by relative references."""
+    files = {
+        "anagraphe.yml": ANAGRAPHE + "    - /anagraphe.yml\n",
+        "specs/schema-registry.yml": "_schema: kleisis:schema-registry@2\nschemas:\n"
+        '  "test:dated@1": "specs/schemas/dated.schema.yml"\nresources: {}\n',
+        "specs/schemas/dated.schema.yml": DATED.format(identifier=identifier),
+        "specs/schemas/shared/dates.schema.yml": DATES,
+        "specs/schemas/text.schema.yml": TEXT,
+        "record.yml": f"_schema: test:dated@1\n{record}",
+    }
+    for rel, text in files.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8")
+    return root
+
+
+@pytest.mark.parametrize(
+    "identifier",
+    ["dated.schema.yml", "other-name.yml", "https://example.org/elsewhere/dated.schema.yml"],
+)
+def test_a_relative_reference_is_read_from_the_folder_of_its_file(
+    tmp_path: Path, identifier: str
+) -> None:
+    """The `$id` of a schema moves no relative reference, as Kleisis reads them."""
+    outcome = validate_repository(dated_consumer(tmp_path, identifier, "due: soon\n"))
+    assert outcome.stopped is None
+    assert summary(outcome) == [(INVALID, "path:record.yml", "/due", "pattern", (2, 6))]
+
+
+def test_an_unquoted_date_is_text(tmp_path: Path) -> None:
+    """A date written without quotes satisfies a schema of text, and a numeric key is text."""
+    record = "due: 2026-11-19\nyears: {2024: 1}\n"
+    outcome = validate_repository(dated_consumer(tmp_path, "dated.schema.yml", record))
+    assert outcome == Outcome()
+
+
+@pytest.mark.parametrize("target", ["absent.schema.yml", "../../../outside.schema.yml"])
+def test_a_reference_reaching_no_schema_stops_the_check(tmp_path: Path, target: str) -> None:
+    """A reference to an absent file, or to a file outside the root, stops with status 2."""
+    (tmp_path / "outside.schema.yml").write_text("{}\n", encoding="utf-8")
+    root = dated_consumer(tmp_path / "consumer", "dated.schema.yml", "due: soon\n")
+    (root / "specs/schemas/dated.schema.yml").write_text(
+        f"properties: {{due: {{$ref: '{target}'}}}}\n", encoding="utf-8"
+    )
+    status, run = sarif_run(root)
+    assert status == 2 and "results" not in run
+    message = run["invocations"][0]["toolExecutionNotifications"][0]["message"]["text"]
+    assert "test:dated@1" in message and target.rsplit("/", maxsplit=1)[-1] in message
+
+
 OUTSIDE = "config/anagraphe/anagraphe.yml"
 """A place of the configuration of Anagraphe outside the places that Hodegos searches: a subfolder
 of `config/`, which is not searched."""

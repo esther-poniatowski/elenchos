@@ -12,11 +12,11 @@ python_pattern(pattern) -> str
     Rewrite the `$` anchors of an ECMA-262 pattern for the module `re`.
 ecma_pattern(pattern) -> str
     Return the ECMA-262 pattern that `python_pattern` rewrote into a pattern.
-python_schema(schema) -> Any
-    Copy a schema with every pattern rewritten by `python_pattern`.
+python_schema(schema, locate=None) -> Any
+    Copy a schema with every pattern rewritten by `python_pattern`, and each `$ref` by `locate`.
 """
 
-from typing import Any
+from typing import Any, Callable
 
 _ORIGINALS: dict[str, str] = {}
 """The ECMA-262 pattern of each pattern rewritten by `python_pattern`, for the messages."""
@@ -102,9 +102,9 @@ def ecma_pattern(pattern: str) -> str:
     return _ORIGINALS.get(pattern, pattern)
 
 
-def python_schema(schema: Any) -> Any:
+def python_schema(schema: Any, locate: Callable[[str], str] | None = None) -> Any:
     """
-    Copy a schema with every pattern rewritten by `python_pattern`.
+    Copy a schema with every pattern rewritten by `python_pattern`, and each `$ref` by `locate`.
 
     The rewrite reaches the value of `pattern` and the keys of `patternProperties` at each position
     of a schema. The value of a keyword outside JSON Schema, such as `const` or an `x-` keyword, is
@@ -114,6 +114,9 @@ def python_schema(schema: Any) -> Any:
     ----------
     schema : Any
         A JSON Schema, as a mapping or a boolean.
+    locate : Callable[[str], str], optional
+        The function that returns the value of each `$ref` in the copy, such as the address of the
+        file that a relative reference names. Default: each `$ref` is copied unchanged.
 
     Returns
     -------
@@ -131,20 +134,22 @@ def python_schema(schema: Any) -> Any:
     for key, value in schema.items():
         if key == "pattern" and isinstance(value, str):
             copied[key] = python_pattern(value)
+        elif key == "$ref" and isinstance(value, str) and locate is not None:
+            copied[key] = locate(value)
         elif key == "patternProperties" and isinstance(value, dict):
             copied[key] = {
-                python_pattern(name): python_schema(item) for name, item in value.items()
+                python_pattern(name): python_schema(item, locate) for name, item in value.items()
             }
         elif key in _SCHEMA_VALUED:
             copied[key] = (
-                [python_schema(item) for item in value]
+                [python_schema(item, locate) for item in value]
                 if isinstance(value, list)
-                else python_schema(value)
+                else python_schema(value, locate)
             )
         elif key in _SCHEMA_LISTS and isinstance(value, list):
-            copied[key] = [python_schema(item) for item in value]
+            copied[key] = [python_schema(item, locate) for item in value]
         elif key in _SCHEMA_MAPS and isinstance(value, dict):
-            copied[key] = {name: python_schema(item) for name, item in value.items()}
+            copied[key] = {name: python_schema(item, locate) for name, item in value.items()}
         else:
             copied[key] = value
     return copied

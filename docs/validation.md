@@ -17,6 +17,8 @@ The check reads three inputs of the consumer, each through the tool that owns it
 - the **binding key**, read from the same configuration: the property naming the contract of a record, `_schema` by default;
 - the **schema registry**, named by the key `targets.records.registry` of the same configuration, and read through the public reader of Kleisis. The registry gives the schema of each contract, and the file of each absolute `$id` reached by a reference.
 
+A schema reaches another one in two ways, as Kleisis reads them. An absolute `$ref` names the `$id` of a schema that the registry maps. A relative `$ref` names a file from the folder of the file that holds the reference, whatever `$id` that file declares; the named file must lie inside the root. The check fetches no other address.
+
 The configuration of Anagraphe is the file `anagraphe.yml` at one place of the root: the root itself, its subfolder `.config/`, or its subfolder `config/`. A consumer keeping the file in another folder, such as `config/tools/`, names it with the option `--anagraphe-config` (section 3). Without the option, a file kept in another folder is not read: a root holding no file at its places has the empty configuration, which declares no schema registry, so the check cannot run.
 
 The check skips a record whose binding key holds no value. The check also skips an unreadable or unparsable record, since `anagraphe targets check` reports it as `unreadable-record`.
@@ -38,6 +40,8 @@ The locus of a `record/invalid` result follows the profile:
 - each property excluded by `additionalProperties: false` gives one result, at the pointer of that property;
 - any other failure gives one result, at the pointer of the node at which the validator reports the failure.
 
+A schema describes the data model of JSON, so the check reads each record in that model. A YAML or TOML date or time becomes its text in ISO form, such as `2026-11-19`, whether the record quotes it or not. A date alone keeps the text written in the record; a date with a time zone may change its form, such as `Z` into `+00:00`. A key of another type than text, such as `2024`, becomes its text.
+
 The patterns of a schema follow ECMA-262, as JSON Schema states: `$` matches only at the end of the string, also in Python.
 
 Once the registry of the consumer holds the contract, the check also covers a record naming a contract of another tool, such as the configuration of that tool. The consumer then declares that tool as a dependency in its configuration of Kleisis, and selects the contract. Without that declaration, the record yields `binding/unregistered`.
@@ -53,12 +57,13 @@ elenchos validate --anagraphe-config config/tools/anagraphe.yml
 
 The root comes from `--root`, from the environment variable `ELENCHOS_ROOT`, or from the search of the gate configuration ([gate configuration](configuration.md)), which Hodegos resolves. The command reads no gate configuration, but two places of the root holding `elenchos.toml` stop it with status 2. The option `--anagraphe-config` names the configuration of Anagraphe, read from the current folder, as `--config` names the gate configuration. Paths given after the options restrict the report to the records below them. The option `--format` takes `text`, the default, or `sarif`; the option `--output` names the file of the report. Without `--output`, the report goes to standard output.
 
-The exit status is 0 when no record breaks its schema, 1 when a record does, and 2 when the check cannot run. The check cannot run in four cases:
+The exit status is 0 when no record breaks its schema, 1 when a record does, and 2 when the check cannot run. The check cannot run in five cases:
 
 - the configuration of Anagraphe is invalid, or the file named by `--anagraphe-config` does not exist;
 - the configuration lacks the section `targets`, or the schema registry in it;
 - the registry, a schema or a resource cannot be read;
-- a schema is invalid.
+- a schema is invalid;
+- a reference of a schema reaches no schema.
 
 With `--format sarif`, the log then holds a failed run, whose notification states the reason, and no results.
 

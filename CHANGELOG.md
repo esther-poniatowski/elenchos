@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `elenchos validate` reads a relative `$ref` from the folder of the file that holds it, as Kleisis
+  does, whatever `$id` the file declares. The command ended with a traceback on such a reference.
+- `elenchos validate` stops with status 2, and names the reference, when a reference of a schema
+  reaches no schema. The command ended with a traceback.
+- `elenchos validate` reads a date written without quotes as text, as the data model of JSON does.
+  The command reported the date as a value of the wrong type. A key of another type than text, such
+  as `2024`, is read as text too.
+
 ### Changed
 
 - **Breaking.** Elenchos requires Hodegos, and its extra `validate` requires Kleisis and
