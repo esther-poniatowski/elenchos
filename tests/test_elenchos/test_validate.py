@@ -9,6 +9,7 @@ from typer.testing import CliRunner
 from elenchos.cli import app
 from elenchos.profile import identities, violations
 from elenchos.validate import (
+    FRONTMATTER,
     INVALID,
     MALFORMED,
     TOOL,
@@ -306,3 +307,87 @@ def test_an_absent_file_named_by_the_option_stops_the_check(tmp_path: Path) -> N
     invocation = run["invocations"][0]
     assert invocation["executionSuccessful"] is False and "results" not in run
     assert "config/absent.yml" in invocation["toolExecutionNotifications"][0]["message"]["text"]
+
+
+NOTE = """\
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: note.schema.yml
+type: object
+required: [role]
+properties:
+  role: {enum: [index, study, memo]}
+  due: {type: string}
+anyOf:
+  - required: [role]
+    properties:
+      role: {const: study}
+      year: {type: integer}
+  - properties:
+      role: {not: {const: study}}
+unevaluatedProperties: false
+"""
+"""A metadata schema closed over the keys of every note and the keys of each role."""
+
+NOTED = ANAGRAPHE + "indexes:\n  entry_point: _index.md\n  metadata_schema: specs/note.schema.yml\n"
+"""A configuration of Anagraphe naming the metadata schema."""
+
+NOTES = {
+    "notes/good.md": "---\nrole: study\nyear: 2024\n---\nbody\n",
+    "notes/bad.md": "---\nrole: memo\nyear: 2024\nit's: 1\ndue: 2026-01-02\n---\nbody\n",
+    "notes/empty.md": "body\n",
+    "notes/value.md": "---\nrole: diary\n---\nbody\n",
+}
+
+
+def noted_consumer(root: Path, anagraphe: str = NOTED) -> Path:
+    """Write a consumer whose notes break the metadata schema in each way."""
+    consumer(root, anagraphe)
+    (root / "specs/note.schema.yml").write_text(NOTE, encoding="utf-8")
+    for rel, text in NOTES.items():
+        (root / rel).write_text(text, encoding="utf-8")
+    return root
+
+
+def test_a_note_naming_no_contract_is_validated_against_the_metadata_schema(
+    tmp_path: Path,
+) -> None:
+    """Each unbound note yields the findings of the metadata schema, one per excluded key; a note
+    naming a contract, and a YAML record naming none, are left to the rules of the binding."""
+    outcome = validate_repository(noted_consumer(tmp_path), ["notes", "unbound.yml"])
+    assert outcome.stopped is None
+    assert summary(outcome) == [
+        (FRONTMATTER, "path:notes/bad.md", "/year", "unevaluatedProperties", (3, 7)),
+        (FRONTMATTER, "path:notes/bad.md", "/it's", "unevaluatedProperties", (4, 7)),
+        (FRONTMATTER, "path:notes/empty.md", "/role", "required", None),
+        (INVALID, "path:notes/note.md", "/title", "type", (3, 8)),
+        (FRONTMATTER, "path:notes/value.md", "/role", "enum", (2, 7)),
+    ]
+    assert violations(sarif_log(outcome)) == []
+
+
+def test_without_a_metadata_schema_an_unbound_note_is_skipped(tmp_path: Path) -> None:
+    """A consumer naming no metadata schema receives no finding on its unbound notes."""
+    outcome = validate_repository(noted_consumer(tmp_path, ANAGRAPHE), ["notes"])
+    assert [finding.path for finding in outcome.findings] == ["notes/note.md"]
+
+
+@pytest.mark.parametrize(
+    ("schema", "reason"),
+    [
+        (None, "note.schema.yml: the schema cannot be read"),
+        ("type: 3\n", "metadata schema specs/note.schema.yml is invalid"),
+    ],
+    ids=["absent", "invalid"],
+)
+def test_an_unusable_metadata_schema_stops_the_check(
+    tmp_path: Path, schema: str | None, reason: str
+) -> None:
+    """The check stops, and names the metadata schema, when it cannot be read or is invalid."""
+    root = noted_consumer(tmp_path)
+    path = root / "specs/note.schema.yml"
+    if schema is None:
+        path.unlink()
+    else:
+        path.write_text(schema, encoding="utf-8")
+    outcome = validate_repository(root)
+    assert outcome.stopped is not None and reason in outcome.stopped

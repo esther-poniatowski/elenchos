@@ -1,19 +1,22 @@
 """
-The check `elenchos validate`: each record against the schema that its binding names.
+The check `elenchos validate`: each record against the schema that its binding names, and the
+frontmatter of each other note against the metadata schema of the consumer.
 
 A record names its contract under the binding key of the consumer, `_schema` by default. The check
 reads the records of the consumer, their binding key and the place of their schema registry through
 `anagraphe-read`, from the configuration of Anagraphe at a place of the root or from a file named
 by the caller, and reads the registry through the public reader of Kleisis. It then validates each
-bound record against the schema of its contract, and writes a findings log in the profile of
-Elenchos, under the driver `elenchos-validate`. The specification is `docs/validation.md`.
+bound record against the schema of its contract, and the frontmatter of each note naming no
+contract against the metadata schema that the configuration names. It writes a findings log in the
+profile of Elenchos, under the driver `elenchos-validate`. The specification is
+`docs/validation.md`.
 
 Functions
 ---------
 json_data(value) -> Any
     Copy a value into the data model of JSON.
 validate_repository(root, scope=None, config=None) -> Outcome
-    Validate every bound record of the repository at `root`.
+    Validate every bound record and every note of the repository at `root`.
 sarif_log(outcome) -> dict
     Write the findings log of a validation.
 text_lines(outcome) -> list[str]
@@ -58,16 +61,21 @@ TOOL = "elenchos-validate"
 MALFORMED = "binding/malformed"
 UNREGISTERED = "binding/unregistered"
 INVALID = "record/invalid"
+FRONTMATTER = "frontmatter/invalid"
 
 RULES: dict[str, str] = {
     MALFORMED: "The binding key of a record holds no contract identifier.",
     UNREGISTERED: "The binding key of a record names a contract absent from the schema registry.",
     INVALID: "A record breaks the schema of the contract that its binding names.",
+    FRONTMATTER: "The frontmatter of a note breaks the metadata schema of the consumer.",
 }
 """Each rule of the check, with its description; every finding has the level `error`."""
 
-_PROPERTY_KEYWORDS = ("additionalProperties",)
+_PROPERTY_KEYWORDS = ("additionalProperties", "unevaluatedProperties")
 """Keywords whose failure is reported at each offending property, rather than at its object."""
+
+_NOTE_SUFFIX = ".md"
+"""Suffix of a note, whose record is its frontmatter."""
 
 
 @dataclass(frozen=True)
@@ -280,26 +288,31 @@ def _record_findings(record: RecordFile, binding: str, schemas: _Schemas) -> lis
             )
         ]
     contract = str(value)
+    return _schema_findings(
+        record, INVALID, schemas.schema(contract), f"the schema of {contract}", schemas.registry
+    )
+
+
+def _schema_findings(
+    record: RecordFile, rule: str, schema: Any, name: str, registry: Registry
+) -> list[Finding]:
+    """Return the findings of one record against a schema, under a rule; `name` names the schema in
+    the message of a `ConfigurationError`, raised when the schema cannot be applied."""
     try:
-        keys, errors = keyed_validation(
-            json_data(record.data), schemas.schema(contract), schemas.registry
-        )
+        keys, errors = keyed_validation(json_data(record.data), schema, registry)
     except SchemaError as error:
-        raise ConfigurationError(f"the schema of {contract} is invalid: {error.message}") from error
+        raise ConfigurationError(f"{name} is invalid: {error.message}") from error
     except Unresolvable as error:
         raise ConfigurationError(
-            f"the schema of {contract} holds a reference that reaches no schema: {error.ref}"
+            f"{name} holds a reference that reaches no schema: {error.ref}"
         ) from error
-    return [
-        finding for error in errors for finding in _error_findings(record, resource, keys, error)
-    ]
+    return [finding for error in errors for finding in _error_findings(record, rule, keys, error)]
 
 
-def _error_findings(
-    record: RecordFile, resource: str, keys: EntryKeys, error: Any
-) -> list[Finding]:
-    """Return the findings of one error of the validator, one per offending property when the
-    error names several."""
+def _error_findings(record: RecordFile, rule: str, keys: EntryKeys, error: Any) -> list[Finding]:
+    """Return the findings of one error of the validator under a rule, one per offending property
+    when the error names several."""
+    resource = _resource(record)
     path = list(error.absolute_path)
     keyword = str(error.validator)
     instance = error.instance
@@ -311,7 +324,7 @@ def _error_findings(
         if name is not None:
             return [
                 Finding(
-                    INVALID,
+                    rule,
                     record.path,
                     resource,
                     keys.locus([*path, name]),
@@ -321,11 +334,11 @@ def _error_findings(
                 )
             ]
     if keyword in _PROPERTY_KEYWORDS and error.validator_value is False:
-        extras = _additional(instance, error.schema)
+        extras = _excluded(error)
         if extras:
             return [
                 Finding(
-                    INVALID,
+                    rule,
                     record.path,
                     resource,
                     keys.locus([*path, name]),
@@ -340,7 +353,7 @@ def _error_findings(
         message = f"{instance!r} does not match {ecma_pattern(error.validator_value)!r}"
     return [
         Finding(
-            INVALID,
+            rule,
             record.path,
             resource,
             keys.locus(path),
@@ -349,6 +362,18 @@ def _error_findings(
             record.position(path),
         )
     ]
+
+
+def _excluded(error: Any) -> list[str]:
+    """Return the properties that an error of a property keyword excludes, in the order of the
+    object.
+
+    The evaluation of `unevaluatedProperties` depends on the subschemas that the object satisfies,
+    and the validator gives its result in the message alone, as the repr of each property.
+    """
+    if error.validator == "additionalProperties":
+        return _additional(error.instance, error.schema)
+    return [name for name in error.instance if repr(name) in error.message]
 
 
 def _additional(instance: Any, schema: Mapping[str, Any]) -> list[str]:
@@ -369,7 +394,8 @@ def validate_repository(
     root: Path, scope: Sequence[str] | None = None, config: Path | None = None
 ) -> Outcome:
     """
-    Validate every bound record of the repository at `root`.
+    Validate every bound record of the repository at `root`, and the frontmatter of each note that
+    names no contract when the configuration of Anagraphe names a metadata schema.
 
     Parameters
     ----------
@@ -387,7 +413,8 @@ def validate_repository(
     Outcome
         The findings, or the reason that stopped the validation: an invalid configuration of
         Anagraphe, a file named by `config` that does not exist, a configuration without schema
-        registry, an unreadable registry or schema, or an invalid schema.
+        registry, an unreadable registry or schema, or an invalid schema, the metadata schema
+        included.
     """
     try:
         repository = open_repository(root, config=config)
@@ -398,13 +425,22 @@ def validate_repository(
             )
         records = repository.records()
         schemas = _Schemas.read(repository.root, registry_path)
+        metadata_path = repository.metadata_schema
+        metadata = _load(metadata_path) if metadata_path is not None else None
         findings: list[Finding] = []
         for record in records:
             if record.problem is not None or not _in_scope(record.path, scope):
                 continue
-            if record.data.get(repository.binding) is None:
-                continue
-            findings += _record_findings(record, repository.binding, schemas)
+            if record.data.get(repository.binding) is not None:
+                findings += _record_findings(record, repository.binding, schemas)
+            elif metadata_path is not None and PurePosixPath(record.path).suffix == _NOTE_SUFFIX:
+                findings += _schema_findings(
+                    record,
+                    FRONTMATTER,
+                    metadata,
+                    f"the metadata schema {metadata_path.relative_to(repository.root)}",
+                    schemas.registry,
+                )
     except (AnagrapheConfigurationError, ConfigurationError) as error:
         return Outcome(stopped=str(error))
     return Outcome(findings)

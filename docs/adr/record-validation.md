@@ -19,6 +19,8 @@ The [decision on tool roles](https://github.com/esther-poniatowski/geonexus/blob
 
 **Owners of the inputs.** The check reads the records, their binding key and the place of their registry through `anagraphe-read`, and the registry through the public reader of Kleisis. Elenchos reads no configuration of these tools itself. ^owners
 
+**The metadata schema for a note without a contract.** The frontmatter of a note names no contract, so the check validates it against the metadata schema that the consumer names in the configuration of Anagraphe, and reports it under a rule of its own, `frontmatter/invalid`. The gate can then give the notes another severity than the records. ^frontmatter
+
 **An extra of the distribution.** The dependencies of the check form the extra `validate`, so that a producer that checks its logs with `elenchos.profile` installs Elenchos without `anagraphe-read` and Kleisis. ^extra
 
 ## Constraints that decide the form

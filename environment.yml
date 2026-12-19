@@ -30,5 +30,5 @@ dependencies:
       # Required by the extra `validate`; Merismos is required by anagraphe-read.
       - kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@17ffcb6fcb972c5729b318061b97a0f2a28c2d82
       - merismos @ git+https://github.com/esther-poniatowski/merismos.git@74267731c172676ace9cee9ea224d74d118b1f32
-      - anagraphe-read @ git+https://github.com/esther-poniatowski/anagraphe.git@4d31069a03540b4e8b3081a9c03b58bd9d7c1410#subdirectory=packages/read-python
+      - anagraphe-read @ git+https://github.com/esther-poniatowski/anagraphe.git@86b51edad01bcda45d8f21d9489d5b3a40e8c0d9#subdirectory=packages/read-python
 variables:

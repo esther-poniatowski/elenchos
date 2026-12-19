@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `elenchos validate` validates the frontmatter of each note that names no contract against the
+  metadata schema named by `indexes.metadata_schema` in the configuration of Anagraphe, under the
+  rule `frontmatter/invalid`. A consumer that names such a schema may receive new findings. The
+  extra `validate` requires `anagraphe-read` 0.15 or later.
+- `elenchos validate` reports each property excluded by `unevaluatedProperties: false` at its own
+  pointer. The command reported the whole object once.
+
 ### Fixed
 
 - `elenchos validate` reads a relative `$ref` from the folder of the file that holds it, as Kleisis
