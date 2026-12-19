@@ -391,3 +391,83 @@ def test_an_unusable_metadata_schema_stops_the_check(
         path.write_text(schema, encoding="utf-8")
     outcome = validate_repository(root)
     assert outcome.stopped is not None and reason in outcome.stopped
+
+
+SOURCE = {
+    "oneOf": [
+        {
+            "type": "object",
+            "required": ["kind", "tag"],
+            "additionalProperties": False,
+            "properties": {"kind": {"const": "release"}, "tag": {"type": "string"}},
+        },
+        {
+            "type": "object",
+            "required": ["kind", "commit"],
+            "additionalProperties": False,
+            "properties": {
+                "kind": {"const": "commit"},
+                "commit": {"type": "string"},
+                "paths": {
+                    "anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]
+                },
+            },
+        },
+        {"const": "none"},
+    ]
+}
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("{kind: release}", [("/source/tag", "required")]),
+        (
+            "{kind: commit, commit: 3, extra: 1}",
+            [
+                ("/source/extra", "additionalProperties"),
+                ("/source/commit", "type"),
+            ],
+        ),
+        ("{kind: commit, commit: a, paths: [a, 2]}", [("/source/paths/1", "type")]),
+        ("{kind: commit, commit: a, paths: 2}", [("/source/paths", "anyOf")]),
+        ("{kind: other}", [("/source", "oneOf")]),
+        ("{tag: a}", [("/source", "oneOf")]),
+        ("absent", [("/source", "oneOf")]),
+        ("none", []),
+    ],
+    ids=[
+        "missing key",
+        "two errors",
+        "nested union",
+        "no type admitted",
+        "unknown constant",
+        "no constant",
+        "unknown scalar",
+        "valid",
+    ],
+)
+def test_a_failed_union_reports_the_branch_meant_by_the_value(
+    tmp_path: Path, source: str, expected: list[tuple[str, str]]
+) -> None:
+    """The type and the constants of a value select the branch whose errors are reported."""
+    root = consumer(tmp_path)
+    schema = {**ITEM, "properties": {**ITEM["properties"], "source": SOURCE}}  # type: ignore[dict-item]
+    (root / "specs/schemas/item.schema.json").write_text(json.dumps(schema), encoding="utf-8")
+    (root / "union.yml").write_text(
+        f"_schema: test:item@1\ntitle: Union\nsource: {source}\n", encoding="utf-8"
+    )
+    outcome = validate_repository(root, scope=["union.yml"])
+    assert outcome.stopped is None
+    assert [(f.locus, f.discriminator) for f in outcome.findings] == expected
+
+
+def test_a_value_satisfying_several_branches_is_reported_whole(tmp_path: Path) -> None:
+    """A `oneOf` satisfied twice names no branch at fault."""
+    root = consumer(tmp_path)
+    twice = {"oneOf": [{"type": "string"}, {"minLength": 1}]}
+    schema = {**ITEM, "properties": {**ITEM["properties"], "source": twice}}  # type: ignore[dict-item]
+    (root / "specs/schemas/item.schema.json").write_text(json.dumps(schema), encoding="utf-8")
+    (root / "union.yml").write_text("_schema: test:item@1\ntitle: U\nsource: a\n", encoding="utf-8")
+    (finding,) = validate_repository(root, scope=["union.yml"]).findings
+    assert (finding.locus, finding.discriminator) == ("/source", "oneOf")

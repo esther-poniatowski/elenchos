@@ -28,6 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking.** `elenchos validate` reports a value that satisfies no branch of an `anyOf` or a
+  `oneOf` by the errors of the branch that the value means, each at its own pointer. The command
+  reported the whole value once. A suppression of such a finding is accepted again. The
+  [record validation](docs/validation.md#^nearest-cause) defines the branch meant.
 - **Breaking.** Elenchos requires Hodegos, and its extra `validate` requires Kleisis and
   `anagraphe-read`, by version ranges instead of Git commits. pip finds these tools on no index, so
   a consumer that installs through pip names each of them, and Merismos for the extra, at a commit

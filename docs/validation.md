@@ -40,7 +40,10 @@ The locus of a `record/invalid` or `frontmatter/invalid` result follows the prof
 - the pointer writes a keyed token for each entry of a list whose schema declares `x-entry-key` ([profile, section 4.5](profile.md#45-logical-location-resource-and-locus));
 - a missing required property has the pointer of the missing property as locus, and the region of its closest existing ancestor ([profile, section 4.4](profile.md#44-physical-location));
 - each property excluded by `additionalProperties: false` or `unevaluatedProperties: false` gives one result, at the pointer of that property;
+- a value that satisfies no branch of an `anyOf` or of a `oneOf` gives the results of the branch that the value means, as defined below;
 - any other failure gives one result, at the pointer of the node at which the validator reports the failure.
+
+A branch is excluded when it rejects the type of the value, or the constant that the branch requires of the value or of one of its properties by `const`. The value means the one branch that remains. For example, an entry holding `kind: release` means the branch that states `kind: {const: release}`, so a missing `tag` is reported at `/tag` of that entry. When no branch or several branches remain, the failure gives one result at the pointer of the value, with the keyword `anyOf` or `oneOf`. A value that satisfies several branches of a `oneOf` gives that same result. The branch meant is read in the same way when it holds a union in its turn. ^nearest-cause
 
 A schema describes the data model of JSON, so the check reads each record in that model. A YAML or TOML date or time becomes its text in ISO form, such as `2026-11-19`, whether the record quotes it or not. A date alone keeps the text written in the record; a date with a time zone may change its form, such as `Z` into `+00:00`. A key of another type than text, such as `2024`, becomes its text.
 

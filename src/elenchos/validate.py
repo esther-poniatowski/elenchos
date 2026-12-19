@@ -74,6 +74,9 @@ RULES: dict[str, str] = {
 _PROPERTY_KEYWORDS = ("additionalProperties", "unevaluatedProperties")
 """Keywords whose failure is reported at each offending property, rather than at its object."""
 
+_UNION_KEYWORDS = ("anyOf", "oneOf")
+"""Keywords whose failure is reported by the errors of the one branch meant by the value."""
+
 _NOTE_SUFFIX = ".md"
 """Suffix of a note, whose record is its frontmatter."""
 
@@ -306,7 +309,38 @@ def _schema_findings(
         raise ConfigurationError(
             f"{name} holds a reference that reaches no schema: {error.ref}"
         ) from error
-    return [finding for error in errors for finding in _error_findings(record, rule, keys, error)]
+    return [
+        finding
+        for error in errors
+        for cause in _nearest_causes(error)
+        for finding in _error_findings(record, rule, keys, cause)
+    ]
+
+
+def _nearest_causes(error: Any) -> list[Any]:
+    """Return the errors of the branch meant by a value that satisfies no branch of a union, or the
+    error itself.
+
+    A branch is excluded when it rejects the type of the value, or the constant that it requires of
+    the value or of one of its properties, such as `kind`. The value means the one branch that
+    remains. When none or several remain, the failure concerns the whole union. The errors of the
+    branch are read in the same way, since they may come from a union in their turn.
+    """
+    if error.validator not in _UNION_KEYWORDS:
+        return [error]
+    branches: dict[Any, list[Any]] = {}
+    for nested in error.context:
+        branches.setdefault(nested.relative_schema_path[0], []).append(nested)
+    meant = [errors for errors in branches.values() if not any(map(_excludes, errors))]
+    if len(meant) != 1:
+        return [error]
+    return [cause for nested in meant[0] for cause in _nearest_causes(nested)]
+
+
+def _excludes(error: Any) -> bool:
+    """Whether an error of a branch shows that the value means another branch."""
+    depth = len(error.relative_path)
+    return (error.validator == "type" and not depth) or (error.validator == "const" and depth <= 1)
 
 
 def _error_findings(record: RecordFile, rule: str, keys: EntryKeys, error: Any) -> list[Finding]:
