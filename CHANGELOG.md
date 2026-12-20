@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   extra `validate` requires `anagraphe-read` 0.15 or later.
 - `elenchos validate` reports each property excluded by `unevaluatedProperties: false` at its own
   pointer. The command reported the whole object once.
+- **Breaking.** `elenchos validate` rejects a text that breaks `format: date`, such as
+  `2026-13-45`. The command read every `format` as an annotation. The other formats remain
+  annotations ([record validation](docs/validation.md#^formats)). The function
+  `elenchos.profile.keyed_validation` takes the formats to check as its argument `formats`.
 
 ### Fixed
 

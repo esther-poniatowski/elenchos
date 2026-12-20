@@ -41,6 +41,7 @@ from urllib.parse import quote, unquote, urljoin, urlsplit
 import yaml  # type: ignore[import-untyped]
 from anagraphe_read import ConfigurationError as AnagrapheConfigurationError
 from anagraphe_read import RecordFile, open_repository
+from jsonschema import FormatChecker  # type: ignore[import-untyped]
 from jsonschema.exceptions import SchemaError  # type: ignore[import-untyped]
 from kleisis.contracts import is_contract_identifier
 from kleisis.registry import RegistryError, read_registry
@@ -76,6 +77,10 @@ _PROPERTY_KEYWORDS = ("additionalProperties", "unevaluatedProperties")
 
 _UNION_KEYWORDS = ("anyOf", "oneOf")
 """Keywords whose failure is reported by the errors of the one branch meant by the value."""
+
+_FORMATS = FormatChecker(formats=("date",))
+"""Values of `format` checked in a record. The library checks several others only when an optional
+package is installed, so that the verdict on a record would depend on the environment."""
 
 _NOTE_SUFFIX = ".md"
 """Suffix of a note, whose record is its frontmatter."""
@@ -302,7 +307,7 @@ def _schema_findings(
     """Return the findings of one record against a schema, under a rule; `name` names the schema in
     the message of a `ConfigurationError`, raised when the schema cannot be applied."""
     try:
-        keys, errors = keyed_validation(json_data(record.data), schema, registry)
+        keys, errors = keyed_validation(json_data(record.data), schema, registry, _FORMATS)
     except SchemaError as error:
         raise ConfigurationError(f"{name} is invalid: {error.message}") from error
     except Unresolvable as error:

@@ -47,6 +47,8 @@ A branch is excluded when it rejects the type of the value, or the constant that
 
 A schema describes the data model of JSON, so the check reads each record in that model. A YAML or TOML date or time becomes its text in ISO form, such as `2026-11-19`, whether the record quotes it or not. A date alone keeps the text written in the record; a date with a time zone may change its form, such as `Z` into `+00:00`. A key of another type than text, such as `2024`, becomes its text.
 
+The check rejects a text that breaks the keyword `format: date`, such as `2026-13-45`, with the discriminator `format`. A valid date has the form `YYYY-MM-DD` and names a day of the calendar. Every other value of `format` remains an annotation, as JSON Schema specifies by default. ^formats
+
 The patterns of a schema follow ECMA-262, as JSON Schema states: `$` matches only at the end of the string, also in Python.
 
 Once the registry of the consumer holds the contract, the check also covers a record naming a contract of another tool, such as the configuration of that tool. The consumer then declares that tool as a dependency in its configuration of Kleisis, and selects the contract. Without that declaration, the record yields `binding/unregistered`.

@@ -225,6 +225,40 @@ def test_a_relative_reference_is_read_from_the_folder_of_its_file(
     assert summary(outcome) == [(INVALID, "path:record.yml", "/due", "pattern", (2, 6))]
 
 
+@pytest.mark.parametrize(
+    ("due", "rejected"),
+    [
+        ("'2024-02-29'", False),
+        ("2024-02-29", False),
+        ("'2026-13-45'", True),
+        ("'2025-02-29'", True),
+        ("'20261219'", True),
+        ("soon", True),
+    ],
+)
+def test_a_text_breaking_the_format_of_a_date_is_rejected(
+    tmp_path: Path, due: str, rejected: bool
+) -> None:
+    """The format is checked in a schema reached by a reference, and other formats are not."""
+    root = dated_consumer(tmp_path, "dated.schema.yml", f"due: {due}\n")
+    (root / "specs/schemas/shared/dates.schema.yml").write_text(
+        "$id: dates.schema.yml\n$defs: {day: {type: string, format: date}}\n", encoding="utf-8"
+    )
+    outcome = validate_repository(root, scope=["record.yml"])
+    assert outcome.stopped is None
+    found = [(f.rule, f.locus, f.discriminator) for f in outcome.findings]
+    assert found == ([(INVALID, "/due", "format")] if rejected else [])
+
+
+def test_another_format_is_an_annotation(tmp_path: Path) -> None:
+    """The verdict on a record depends on no optional package of the JSON Schema library."""
+    root = dated_consumer(tmp_path, "dated.schema.yml", "due: soon\n")
+    (root / "specs/schemas/shared/dates.schema.yml").write_text(
+        "$id: dates.schema.yml\n$defs: {day: {type: string, format: ipv4}}\n", encoding="utf-8"
+    )
+    assert validate_repository(root, scope=["record.yml"]).findings == []
+
+
 def test_an_unquoted_date_is_text(tmp_path: Path) -> None:
     """A date written without quotes satisfies a schema of text, and a numeric key is text."""
     record = "due: 2026-11-19\nyears: {2024: 1}\n"

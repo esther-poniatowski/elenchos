@@ -42,7 +42,7 @@ from typing import Any, Mapping, Sequence
 from urllib.parse import unquote_to_bytes
 
 import attrs
-from jsonschema import validators  # type: ignore[import-untyped]
+from jsonschema import FormatChecker, validators  # type: ignore[import-untyped]
 from jsonschema.protocols import Validator  # type: ignore[import-untyped]
 from referencing import Registry
 
@@ -589,7 +589,10 @@ class _KeyedDialects:
 
 
 def keyed_validation(
-    document: Any, schema: Mapping[str, Any], registry: Registry | None = None
+    document: Any,
+    schema: Mapping[str, Any],
+    registry: Registry | None = None,
+    formats: FormatChecker | None = None,
 ) -> tuple[EntryKeys, list[Any]]:
     """
     Validate a document against its schema, and read its keyed lists in the same pass.
@@ -606,6 +609,9 @@ def keyed_validation(
     registry : referencing.Registry, optional
         The resources that the references of the schema reach, their patterns already rewritten
         by `elenchos.ecma.python_schema`.
+    formats : jsonschema.FormatChecker, optional
+        The values of `format` that the validation checks. Without it, `format` is an annotation,
+        as JSON Schema specifies by default.
 
     Returns
     -------
@@ -622,6 +628,7 @@ def keyed_validation(
     base = validators.validator_for(converted)
     base.check_schema(converted)
     cls = _KeyedDialects(found).keyed(base)
-    validator = cls(converted, registry=registry) if registry is not None else cls(converted)
+    options: dict[str, Any] = {} if registry is None else {"registry": registry}
+    validator = cls(converted, format_checker=formats, **options)
     errors = list(validator.iter_errors(document))
     return found, errors
