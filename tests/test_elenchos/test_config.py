@@ -347,27 +347,27 @@ def test_configuration_schema_accepts_the_default_places() -> None:
         document["checks"]["links"].pop("log")
         document["checks"]["links"]["command"] = ["check-links", "--output", "{log}"]
 
-    assert schema_accepts("configuration.schema.json", edited(VALID_CONFIGURATION, edit))
+    assert schema_accepts("configuration.v3.schema.json", edited(VALID_CONFIGURATION, edit))
 
 
 def test_schemas_accept_the_valid_documents() -> None:
     """The published schemas accept the documents that the loaders accept."""
-    assert schema_accepts("configuration.schema.json", VALID_CONFIGURATION)
-    assert schema_accepts("suppressions.schema.json", VALID_SUPPRESSIONS)
+    assert schema_accepts("configuration.v3.schema.json", VALID_CONFIGURATION)
+    assert schema_accepts("suppressions.v1.schema.json", VALID_SUPPRESSIONS)
 
 
 @pytest.mark.parametrize("case", sorted(CONFIGURATION_EDITS))
 def test_configuration_schema_rejects_what_the_loader_rejects(case: str) -> None:
     """The published configuration schema rejects each planted breach."""
     document = edited(VALID_CONFIGURATION, CONFIGURATION_EDITS[case])
-    assert not schema_accepts("configuration.schema.json", document)
+    assert not schema_accepts("configuration.v3.schema.json", document)
 
 
 @pytest.mark.parametrize("case", sorted(SUPPRESSION_EDITS))
 def test_suppressions_schema_rejects_what_the_loader_rejects(case: str) -> None:
     """The published suppressions schema rejects each planted breach."""
     document = edited(VALID_SUPPRESSIONS, SUPPRESSION_EDITS[case])
-    assert not schema_accepts("suppressions.schema.json", document)
+    assert not schema_accepts("suppressions.v1.schema.json", document)
 
 
 # --- Log validation ---------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/esther-poniatowski/elenchos/specs/schemas/configuration.schema.json",
+  "$id": "https://github.com/esther-poniatowski/elenchos/specs/schemas/configuration.v3.schema.json",
   "title": "Elenchos configuration",
   "description": "Configuration of a consumer of the gate, written in TOML and named `elenchos.toml`: its checks, its severity policy and its suppressions file. Relative paths resolve against the root, given on the command line.",
   "type": "object",

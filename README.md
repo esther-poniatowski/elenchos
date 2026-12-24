@@ -27,7 +27,7 @@ Pre-alpha. The package provides the profile, the identity builder of the profile
 
 The profile is published in three forms. A producer pins one of them at a commit of this repository to check its log:
 
-- the schema `src/elenchos/schemas/findings-profile.schema.json`;
+- the schema `src/elenchos/schemas/findings-profile.v1.schema.json`;
 - the Python module `elenchos.profile`;
 - the TypeScript package `@elenchos/profile`, in `packages/profile`.
 

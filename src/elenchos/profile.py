@@ -68,7 +68,7 @@ __all__ = [
 ]
 
 PROFILE_SCHEMA_ID = (
-    "https://github.com/esther-poniatowski/elenchos/specs/schemas/findings-profile.schema.json"
+    "https://github.com/esther-poniatowski/elenchos/specs/schemas/findings-profile.v1.schema.json"
 )
 """Absolute `$id` of the schema of a producer log."""
 
@@ -123,12 +123,12 @@ class Resolution:
 @cache
 def _schema_text() -> str:
     """Return the text of the packaged schema of a producer log, read once."""
-    return files("elenchos").joinpath("schemas/findings-profile.schema.json").read_text("utf-8")
+    return files("elenchos").joinpath("schemas/findings-profile.v1.schema.json").read_text("utf-8")
 
 
 def profile_schema() -> dict[str, Any]:
     """
-    Return the schema of a producer log, `findings-profile.schema.json`.
+    Return the schema of a producer log, `findings-profile.v1.schema.json`.
 
     Returns
     -------

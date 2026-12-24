@@ -36,7 +36,7 @@ const loci = load<LocusVector>("loci.json");
 describe("the schema", () => {
   it("is the published resource named by its absolute $id", () => {
     expect(PROFILE_SCHEMA_ID).toBe(
-      "https://github.com/esther-poniatowski/elenchos/specs/schemas/findings-profile.schema.json",
+      "https://github.com/esther-poniatowski/elenchos/specs/schemas/findings-profile.v1.schema.json",
     );
   });
 });

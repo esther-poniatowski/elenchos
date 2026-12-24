@@ -9,7 +9,7 @@ The file lies at the root, in its subfolder `.config/`, or in its subfolder `con
 `--config` names another. The root is given by `--root`, by the environment variable
 `ELENCHOS_ROOT`, or found as the nearest folder, from the current one upwards, that holds the file
 at one of its places; every path written in the file resolves against it. The format is published
-as the JSON Schema `src/elenchos/schemas/configuration.schema.json`, and specified in
+as the JSON Schema `src/elenchos/schemas/configuration.v3.schema.json`, and specified in
 `docs/configuration.md`.
 
 Classes

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/esther-poniatowski/elenchos/specs/schemas/findings-profile.schema.json",
+  "$id": "https://github.com/esther-poniatowski/elenchos/specs/schemas/findings-profile.v1.schema.json",
   "title": "Elenchos findings profile, version 1",
   "description": "a SARIF 2.1.0 log written by a producer of findings under version 1 of the findings profile of Elenchos (docs/profile.md, sections 3 and 4). Four rules relate two members of a log and lie outside JSON Schema; the interfaces elenchos.profile and @elenchos/profile check them. Each pattern follows ECMA-262, where $ matches only at the end of the string",
   "type": "object",
