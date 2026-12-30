@@ -13,7 +13,7 @@ build-backend = "setuptools.build_meta"
 name = "elenchos-profile"
 # The version of the interface of elenchos_profile, raised by hand when the interface or the
 # behaviour changes; the release of the gate does not stamp it.
-version = "0.1.0"
+version = "0.2.0"
 authors = [{name = "Esther Poniatowski", email = "esther.poniatowski@ens.psl.eu"}]
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]

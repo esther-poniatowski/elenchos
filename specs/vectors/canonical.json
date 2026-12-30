@@ -2,6 +2,45 @@
   {
     "case": "complete-run",
     "description": "a complete run with two results: one invocation without notification, non-ASCII characters written as themselves, and URIs in the canonical form",
+    "input": {
+      "tool": {
+        "name": "lab",
+        "version": "0.0.0",
+        "rules": [
+          {
+            "id": "example/broken",
+            "description": "the rule example/broken",
+            "level": "error"
+          },
+          {
+            "id": "example/stale",
+            "description": "the rule example/stale",
+            "level": "warning"
+          }
+        ]
+      },
+      "findings": [
+        {
+          "ruleId": "example/broken",
+          "message": "the link to b.md is broken",
+          "resource": "path:docs/\u00e9t\u00e9 a.md",
+          "locus": "link:b.md",
+          "region": {
+            "startLine": 12,
+            "startColumn": 3
+          }
+        },
+        {
+          "ruleId": "example/stale",
+          "message": "the entry \u201cold\u201d is stale",
+          "resource": "path:docs/notes#1.md"
+        }
+      ],
+      "outcome": {
+        "kind": "complete"
+      },
+      "columnKind": "unicodeCodePoints"
+    },
     "log": {
       "version": "2.1.0",
       "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
@@ -98,6 +137,24 @@
   {
     "case": "complete-run-without-results",
     "description": "a complete run without results still holds its invocation, and writes empty arrays as []",
+    "input": {
+      "tool": {
+        "name": "lab",
+        "version": "0.0.0",
+        "rules": [
+          {
+            "id": "example/broken",
+            "description": "the rule example/broken",
+            "level": "error"
+          }
+        ]
+      },
+      "findings": [],
+      "outcome": {
+        "kind": "complete"
+      },
+      "columnKind": "unicodeCodePoints"
+    },
     "log": {
       "version": "2.1.0",
       "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
@@ -135,6 +192,39 @@
   {
     "case": "partial-run",
     "description": "an incomplete run whose analysis began: one notification of level error per reason, and the results found before the stop",
+    "input": {
+      "tool": {
+        "name": "lab",
+        "version": "0.0.0",
+        "rules": [
+          {
+            "id": "example/broken",
+            "description": "the rule example/broken",
+            "level": "error"
+          }
+        ]
+      },
+      "findings": [
+        {
+          "ruleId": "example/broken",
+          "message": "the link to c.md is broken",
+          "resource": "path:docs/a.md",
+          "locus": "link:c.md",
+          "region": {
+            "startLine": 2
+          }
+        }
+      ],
+      "outcome": {
+        "kind": "incomplete",
+        "reasons": [
+          "the run stopped at the first drift",
+          "the folder docs/old/ was not read"
+        ],
+        "begun": true
+      },
+      "columnKind": "unicodeCodePoints"
+    },
     "log": {
       "version": "2.1.0",
       "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
@@ -213,6 +303,28 @@
   {
     "case": "failed-run",
     "description": "a failed run whose analysis never began omits results, and holds one notification per reason",
+    "input": {
+      "tool": {
+        "name": "lab",
+        "version": "0.0.0",
+        "rules": [
+          {
+            "id": "example/broken",
+            "description": "the rule example/broken",
+            "level": "error"
+          }
+        ]
+      },
+      "findings": [],
+      "outcome": {
+        "kind": "incomplete",
+        "reasons": [
+          "the configuration could not be read"
+        ],
+        "begun": false
+      },
+      "columnKind": "unicodeCodePoints"
+    },
     "log": {
       "version": "2.1.0",
       "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
@@ -253,5 +365,337 @@
       ]
     },
     "text": "{\n  \"version\": \"2.1.0\",\n  \"$schema\": \"https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"lab\",\n          \"version\": \"0.0.0\",\n          \"isComprehensive\": true,\n          \"rules\": [\n            {\n              \"id\": \"example/broken\",\n              \"shortDescription\": {\n                \"text\": \"the rule example/broken\"\n              },\n              \"defaultConfiguration\": {\n                \"level\": \"error\"\n              }\n            }\n          ]\n        }\n      },\n      \"invocations\": [\n        {\n          \"executionSuccessful\": false,\n          \"toolExecutionNotifications\": [\n            {\n              \"level\": \"error\",\n              \"message\": {\n                \"text\": \"the configuration could not be read\"\n              }\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}\n"
+  },
+  {
+    "case": "record-resources",
+    "description": "two results at id: resources: one in the file of its record, with a region, and one without a file, which has no physical location",
+    "input": {
+      "tool": {
+        "name": "lab",
+        "version": "0.0.0",
+        "rules": [
+          {
+            "id": "example/unresolved",
+            "description": "the rule example/unresolved",
+            "level": "error"
+          }
+        ]
+      },
+      "findings": [
+        {
+          "ruleId": "example/unresolved",
+          "message": "the target is unresolved",
+          "resource": "id:item-ab12",
+          "locus": "/relations/0/target",
+          "file": "records/item-ab12.yml",
+          "region": {
+            "startLine": 4,
+            "startColumn": 5
+          }
+        },
+        {
+          "ruleId": "example/unresolved",
+          "message": "the record is unresolved",
+          "resource": "id:item-cd34"
+        }
+      ],
+      "outcome": {
+        "kind": "complete"
+      },
+      "columnKind": "unicodeCodePoints"
+    },
+    "log": {
+      "version": "2.1.0",
+      "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+      "runs": [
+        {
+          "tool": {
+            "driver": {
+              "name": "lab",
+              "version": "0.0.0",
+              "isComprehensive": true,
+              "rules": [
+                {
+                  "id": "example/unresolved",
+                  "shortDescription": {
+                    "text": "the rule example/unresolved"
+                  },
+                  "defaultConfiguration": {
+                    "level": "error"
+                  }
+                }
+              ]
+            }
+          },
+          "invocations": [
+            {
+              "executionSuccessful": true
+            }
+          ],
+          "columnKind": "unicodeCodePoints",
+          "results": [
+            {
+              "ruleId": "example/unresolved",
+              "level": "error",
+              "message": {
+                "text": "the target is unresolved"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "records/item-ab12.yml",
+                      "uriBaseId": "SRCROOT"
+                    },
+                    "region": {
+                      "startLine": 4,
+                      "startColumn": 5
+                    }
+                  },
+                  "logicalLocations": [
+                    {
+                      "name": "id:item-ab12#/relations/0/target"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "ruleId": "example/unresolved",
+              "level": "error",
+              "message": {
+                "text": "the record is unresolved"
+              },
+              "locations": [
+                {
+                  "logicalLocations": [
+                    {
+                      "name": "id:item-cd34"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "text": "{\n  \"version\": \"2.1.0\",\n  \"$schema\": \"https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"lab\",\n          \"version\": \"0.0.0\",\n          \"isComprehensive\": true,\n          \"rules\": [\n            {\n              \"id\": \"example/unresolved\",\n              \"shortDescription\": {\n                \"text\": \"the rule example/unresolved\"\n              },\n              \"defaultConfiguration\": {\n                \"level\": \"error\"\n              }\n            }\n          ]\n        }\n      },\n      \"invocations\": [\n        {\n          \"executionSuccessful\": true\n        }\n      ],\n      \"columnKind\": \"unicodeCodePoints\",\n      \"results\": [\n        {\n          \"ruleId\": \"example/unresolved\",\n          \"level\": \"error\",\n          \"message\": {\n            \"text\": \"the target is unresolved\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"records/item-ab12.yml\",\n                  \"uriBaseId\": \"SRCROOT\"\n                },\n                \"region\": {\n                  \"startLine\": 4,\n                  \"startColumn\": 5\n                }\n              },\n              \"logicalLocations\": [\n                {\n                  \"name\": \"id:item-ab12#/relations/0/target\"\n                }\n              ]\n            }\n          ]\n        },\n        {\n          \"ruleId\": \"example/unresolved\",\n          \"level\": \"error\",\n          \"message\": {\n            \"text\": \"the record is unresolved\"\n          },\n          \"locations\": [\n            {\n              \"logicalLocations\": [\n                {\n                  \"name\": \"id:item-cd34\"\n                }\n              ]\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}\n"
+  },
+  {
+    "case": "properties-and-discriminator",
+    "description": "properties at the rule, the result and the run, a discriminator, a level above the default of the rule, an end position, and the column kind of a TypeScript producer",
+    "input": {
+      "tool": {
+        "name": "lab",
+        "version": "0.0.0",
+        "rules": [
+          {
+            "id": "example/forbidden-term",
+            "description": "the rule example/forbidden-term",
+            "level": "warning",
+            "properties": {
+              "lab/category": "terms"
+            }
+          }
+        ]
+      },
+      "findings": [
+        {
+          "ruleId": "example/forbidden-term",
+          "message": "the term \u2605 is forbidden",
+          "resource": "path:docs/a.md",
+          "locus": "/sections/id=intro",
+          "region": {
+            "startLine": 3,
+            "startColumn": 1,
+            "endLine": 4,
+            "endColumn": 7
+          },
+          "level": "error",
+          "discriminator": "\u2605",
+          "properties": {
+            "lab/detail": {
+              "term": "\u2605",
+              "count": 2
+            }
+          }
+        }
+      ],
+      "outcome": {
+        "kind": "complete"
+      },
+      "columnKind": "utf16CodeUnits",
+      "properties": {
+        "lab/scope": [
+          "docs/"
+        ]
+      }
+    },
+    "log": {
+      "version": "2.1.0",
+      "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+      "runs": [
+        {
+          "tool": {
+            "driver": {
+              "name": "lab",
+              "version": "0.0.0",
+              "isComprehensive": true,
+              "rules": [
+                {
+                  "id": "example/forbidden-term",
+                  "shortDescription": {
+                    "text": "the rule example/forbidden-term"
+                  },
+                  "defaultConfiguration": {
+                    "level": "warning"
+                  },
+                  "properties": {
+                    "lab/category": "terms"
+                  }
+                }
+              ]
+            }
+          },
+          "invocations": [
+            {
+              "executionSuccessful": true
+            }
+          ],
+          "columnKind": "utf16CodeUnits",
+          "results": [
+            {
+              "ruleId": "example/forbidden-term",
+              "level": "error",
+              "message": {
+                "text": "the term \u2605 is forbidden"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "docs/a.md",
+                      "uriBaseId": "SRCROOT"
+                    },
+                    "region": {
+                      "startLine": 3,
+                      "startColumn": 1,
+                      "endLine": 4,
+                      "endColumn": 7
+                    }
+                  },
+                  "logicalLocations": [
+                    {
+                      "name": "path:docs/a.md#/sections/id=intro"
+                    }
+                  ]
+                }
+              ],
+              "partialFingerprints": {
+                "discriminator/v1": "\u2605"
+              },
+              "properties": {
+                "lab/detail": {
+                  "term": "\u2605",
+                  "count": 2
+                }
+              }
+            }
+          ],
+          "properties": {
+            "lab/scope": [
+              "docs/"
+            ]
+          }
+        }
+      ]
+    },
+    "text": "{\n  \"version\": \"2.1.0\",\n  \"$schema\": \"https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"lab\",\n          \"version\": \"0.0.0\",\n          \"isComprehensive\": true,\n          \"rules\": [\n            {\n              \"id\": \"example/forbidden-term\",\n              \"shortDescription\": {\n                \"text\": \"the rule example/forbidden-term\"\n              },\n              \"defaultConfiguration\": {\n                \"level\": \"warning\"\n              },\n              \"properties\": {\n                \"lab/category\": \"terms\"\n              }\n            }\n          ]\n        }\n      },\n      \"invocations\": [\n        {\n          \"executionSuccessful\": true\n        }\n      ],\n      \"columnKind\": \"utf16CodeUnits\",\n      \"results\": [\n        {\n          \"ruleId\": \"example/forbidden-term\",\n          \"level\": \"error\",\n          \"message\": {\n            \"text\": \"the term \u2605 is forbidden\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"docs/a.md\",\n                  \"uriBaseId\": \"SRCROOT\"\n                },\n                \"region\": {\n                  \"startLine\": 3,\n                  \"startColumn\": 1,\n                  \"endLine\": 4,\n                  \"endColumn\": 7\n                }\n              },\n              \"logicalLocations\": [\n                {\n                  \"name\": \"path:docs/a.md#/sections/id=intro\"\n                }\n              ]\n            }\n          ],\n          \"partialFingerprints\": {\n            \"discriminator/v1\": \"\u2605\"\n          },\n          \"properties\": {\n            \"lab/detail\": {\n              \"term\": \"\u2605\",\n              \"count\": 2\n            }\n          }\n        }\n      ],\n      \"properties\": {\n        \"lab/scope\": [\n          \"docs/\"\n        ]\n      }\n    }\n  ]\n}\n"
+  },
+  {
+    "case": "escapes-and-folder",
+    "description": "a message holding a quote, a backslash, a tab and a control character, escaped as JSON requires, at a folder resource with the default level of its rule",
+    "input": {
+      "tool": {
+        "name": "lab",
+        "version": "0.0.0",
+        "rules": [
+          {
+            "id": "example/broken",
+            "description": "the rule example/broken",
+            "level": "note"
+          }
+        ]
+      },
+      "findings": [
+        {
+          "ruleId": "example/broken",
+          "message": "a \"quoted\" path\\name, a tab\there and a unit separator \u001f",
+          "resource": "path:docs/root/"
+        }
+      ],
+      "outcome": {
+        "kind": "complete"
+      },
+      "columnKind": "unicodeCodePoints"
+    },
+    "log": {
+      "version": "2.1.0",
+      "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+      "runs": [
+        {
+          "tool": {
+            "driver": {
+              "name": "lab",
+              "version": "0.0.0",
+              "isComprehensive": true,
+              "rules": [
+                {
+                  "id": "example/broken",
+                  "shortDescription": {
+                    "text": "the rule example/broken"
+                  },
+                  "defaultConfiguration": {
+                    "level": "note"
+                  }
+                }
+              ]
+            }
+          },
+          "invocations": [
+            {
+              "executionSuccessful": true
+            }
+          ],
+          "columnKind": "unicodeCodePoints",
+          "results": [
+            {
+              "ruleId": "example/broken",
+              "level": "note",
+              "message": {
+                "text": "a \"quoted\" path\\name, a tab\there and a unit separator \u001f"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "docs/root/",
+                      "uriBaseId": "SRCROOT"
+                    }
+                  },
+                  "logicalLocations": [
+                    {
+                      "name": "path:docs/root/"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "text": "{\n  \"version\": \"2.1.0\",\n  \"$schema\": \"https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"lab\",\n          \"version\": \"0.0.0\",\n          \"isComprehensive\": true,\n          \"rules\": [\n            {\n              \"id\": \"example/broken\",\n              \"shortDescription\": {\n                \"text\": \"the rule example/broken\"\n              },\n              \"defaultConfiguration\": {\n                \"level\": \"note\"\n              }\n            }\n          ]\n        }\n      },\n      \"invocations\": [\n        {\n          \"executionSuccessful\": true\n        }\n      ],\n      \"columnKind\": \"unicodeCodePoints\",\n      \"results\": [\n        {\n          \"ruleId\": \"example/broken\",\n          \"level\": \"note\",\n          \"message\": {\n            \"text\": \"a \\\"quoted\\\" path\\\\name, a tab\\there and a unit separator \\u001f\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"docs/root/\",\n                  \"uriBaseId\": \"SRCROOT\"\n                }\n              },\n              \"logicalLocations\": [\n                {\n                  \"name\": \"path:docs/root/\"\n                }\n              ]\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}\n"
   }
 ]

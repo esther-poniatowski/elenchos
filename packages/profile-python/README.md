@@ -1,7 +1,8 @@
 # elenchos-profile
 
-The distribution `elenchos-profile` implements the findings profile of Elenchos in Python, for a tool that writes or reads findings logs. The distribution offers four operations:
+The distribution `elenchos-profile` implements the findings profile of Elenchos in Python, for a tool that writes or reads findings logs. The distribution offers five operations:
 
+- the construction of a producer log in the canonical form of the profile, and its file;
 - the check of a producer log against the profile;
 - the identity of each result of a log, as the gate writes it;
 - the name of a logical location, written from a resource and a locus, and split back into them;
@@ -29,6 +30,11 @@ The module `elenchos_profile` is the interface, and its `__all__` lists every pu
 
 | Name | Returns |
 | --- | --- |
+| `build_log(tool, findings, outcome=Complete(), column_kind="unicodeCodePoints", properties=None)` | the log of one run in the canonical form; raises `ProfileError` when the records give no conforming log |
+| `log_text(log)` | the canonical text of a log |
+| `write_log(path, log)` | `None`; writes the canonical text to the file, and creates its folder |
+| `Tool`, `Rule`, `Finding`, `Region` | the records of a run: the producer and its rules, each finding with its resource, locus, file and region |
+| `Complete`, `Incomplete` | the outcome of a run; an incomplete run states its reasons, and whether its analysis began |
 | `violations(log)` | each `Violation` of a producer log: the JSON Pointer of the node and the broken rule; empty when the log conforms |
 | `identities(log)` | the identity of each result with its ordinal, in log order; raises `ProfileError` unless the gate accepts the log |
 | `location_name(resource, locus)` | the name of a logical location |
