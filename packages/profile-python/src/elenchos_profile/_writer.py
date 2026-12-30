@@ -4,7 +4,7 @@ Writer of a producer log in the canonical form of the findings profile.
 A producer describes its run by typed records: its tool and the rules of the tool, its findings,
 and the outcome of its run. `build_log` converts the records into a log in the canonical form of
 section 7 of `docs/profile.md`, and returns the log only when it conforms to the profile.
-`log_text` writes the canonical text of a log, and `write_log` writes that text to a file.
+`write_log` writes the canonical text of a log to a file; `_text.log_text` returns that text.
 
 Classes
 -------
@@ -25,13 +25,10 @@ Functions
 ---------
 build_log(tool, findings, outcome=Complete(), column_kind="unicodeCodePoints", properties=None)
     Return the log of one run in the canonical form.
-log_text(log) -> str
-    Return the canonical text of a log.
 write_log(path, log) -> None
     Write the canonical text of a log to a file, creating its folder.
 """
 
-import json
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal, Mapping, Sequence
@@ -40,6 +37,7 @@ from urllib.parse import quote
 from ._errors import ProfileError
 from ._identity import check_resource
 from ._sarif import DISCRIMINATOR_KEY, SARIF_VERSION, check_log, location_name
+from ._text import log_text
 from ._violations import violations
 
 Level = Literal["error", "warning", "note"]
@@ -313,7 +311,8 @@ def build_log(
         If two rules share an id; if a finding names a rule that the tool lacks, a malformed
         resource, a file beside a `path:` resource, or a region without a file; if a property
         name does not open on the name of the tool; if an incomplete run states no reason, or
-        holds findings although its analysis never began; or if the log breaks the profile.
+        holds findings although its analysis never began; if a property bag holds a value that
+        `log_text` refuses; or if the log breaks the profile.
 
     Examples
     --------
@@ -347,24 +346,13 @@ def build_log(
         _check_properties(properties, tool.name, "the run")
         run["properties"] = dict(properties)
     log: dict[str, Any] = {"version": SARIF_VERSION, "$schema": SARIF_SCHEMA, "runs": [run]}
+    log_text(log)
     check_log(log)
     broken = violations(log)
     if broken:
         listed = "; ".join(f"{violation.pointer}: {violation.message}" for violation in broken)
         raise ProfileError(f"the log breaks the profile: {listed}")
     return log
-
-
-def log_text(log: Mapping[str, Any]) -> str:
-    """
-    Return the canonical text of a log: indented by two spaces, non-ASCII written as itself.
-
-    Examples
-    --------
-    >>> log_text({"version": "2.1.0", "runs": []})
-    '{\\n  "version": "2.1.0",\\n  "runs": []\\n}\\n'
-    """
-    return json.dumps(log, indent=2, ensure_ascii=False) + "\n"
 
 
 def write_log(path: Path, log: Mapping[str, Any]) -> None:

@@ -31,6 +31,7 @@ from ._errors import ProfileError
 from ._loci import ENTRY_KEY, EntryKeys, Resolution, entry_keys, pointer, resolve_locus
 from ._sarif import location_name, split_location_name
 from ._violations import PROFILE_SCHEMA_ID, Violation, identities, profile_schema, violations
+from ._text import log_text
 from ._writer import (
     Complete,
     Finding,
@@ -39,7 +40,6 @@ from ._writer import (
     Rule,
     Tool,
     build_log,
-    log_text,
     write_log,
 )
 

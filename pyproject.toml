@@ -38,7 +38,7 @@ requires-python = ">=3.12"
 # The profile distribution lies in packages/profile-python and carries its own version, which the
 # pin below names exactly; a commit of Elenchos installs both distributions from that commit.
 dependencies = [
-    "elenchos-profile==0.2.0",
+    "elenchos-profile==0.3.0",
     "typer",
     "jsonschema>=4.18",
     "referencing",

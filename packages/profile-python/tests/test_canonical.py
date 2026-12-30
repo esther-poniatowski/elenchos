@@ -21,6 +21,13 @@ CANONICAL_URI = re.compile(r"(?:[A-Za-z0-9\-._~/!$&'()*+,;=@]|%[0-9A-F]{2})*")
 every other octet percent-encoded with uppercase digits."""
 
 
+NUMBER = re.compile(r'^(\s*(?:"(?:[^"\\]|\\.)*": )?)-?[0-9][0-9.eE+-]*(,?)$', re.MULTILINE)
+"""A line of a JSON text indented by two spaces whose value is a number."""
+
+ECMA_NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]*[1-9])?(?:e[+-][1-9][0-9]*)?")
+"""A number written by ECMA-262: no trailing zero after the point, and a signed exponent."""
+
+
 def load(name: str) -> list[dict[str, Any]]:
     """Read one file of vectors of the profile."""
     vectors: list[dict[str, Any]] = json.loads((VECTORS / name).read_text(encoding="utf-8"))
@@ -48,14 +55,45 @@ def test_a_canonical_log_conforms(vector: dict[str, Any]) -> None:
     assert not violations(vector["log"])
 
 
+def number_free(text: str) -> str:
+    """Replace each number of a JSON text by `N`, keeping the rest of its layout."""
+    return NUMBER.sub(r"\1N\2", text)
+
+
+def check_order(value: Any, model: Any, in_bag: bool) -> None:
+    """Assert the member order: sorted by UTF-16 code units in a bag, else that of the model."""
+    if isinstance(value, dict):
+        names = list(value)
+        if in_bag:
+            assert names == sorted(names, key=lambda name: name.encode("utf-16-be"))
+        else:
+            assert names == list(model)
+        for name in names:
+            check_order(value[name], model[name], in_bag or name == "properties")
+    elif isinstance(value, list):
+        for item, item_model in zip(value, model):
+            check_order(item, item_model, in_bag)
+
+
 @pytest.mark.parametrize("vector", CANONICAL, ids=[v["case"] for v in CANONICAL])
 def test_the_text_is_the_canonical_serialization(vector: dict[str, Any]) -> None:
-    """The text is the log indented by two spaces, with non-ASCII as itself, and one newline."""
+    """
+    The text is the log indented by two spaces, with non-ASCII as itself, and one newline. Its
+    members follow the vector, sorted by UTF-16 code units within a property bag, and its numbers
+    take the form of ECMA-262.
+    """
     text = vector["text"]
-    assert text == json.dumps(vector["log"], indent=2, ensure_ascii=False) + "\n"
     assert json.loads(text) == vector["log"]
     assert not text.startswith("\ufeff")
     assert text.endswith("}\n")
+    layout = json.dumps(json.loads(text), indent=2, ensure_ascii=False) + "\n"
+    assert number_free(text) == number_free(layout)
+    check_order(json.loads(text), vector["log"], in_bag=False)
+    for match in NUMBER.finditer(text):
+        token = match.group(0).split(": ")[-1].strip().rstrip(",")
+        assert ECMA_NUMBER.fullmatch(token), token
+        magnitude = abs(float(token))
+        assert ("e" in token) == (magnitude >= 1e21 or 0 < magnitude < 1e-6), token
 
 
 @pytest.mark.parametrize("vector", CANONICAL, ids=[v["case"] for v in CANONICAL])

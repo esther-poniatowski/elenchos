@@ -388,7 +388,7 @@ The test vectors are published data files of the repository, read by the tests o
 - [rejected vectors](../specs/vectors/rejected.json): each vector holds a log rejected by the gate, which also breaks a rule of a producer;
 - [nonconforming vectors](../specs/vectors/nonconforming.json): each vector holds a log that breaks one rule of a producer, and the JSON Pointer of the node at which the rule fails. The first vector holds the conforming base log of every other vector;
 - [locus vectors](../specs/vectors/loci.json): each vector holds a document, a locus, and the node named by the locus, with the tokens left below it. When a vector also holds a schema and a path, it states the locus written by a producer for that path;
-- [canonical vectors](../specs/vectors/canonical.json): each vector holds the input of a writer, the log that results from the input in the canonical form of [section 7](#7-canonical-form), and its text. The input names the records of the run in JSON. Each log was assembled by hand, and the `json` module of Python wrote each text, indented by two spaces and without escapes of non-ASCII characters;
+- [canonical vectors](../specs/vectors/canonical.json): each vector holds the input of a writer, the log that results from the input in the canonical form of [section 7](#7-canonical-form), and its text. The input names the records of the run in JSON. Each log was assembled by hand, and the `json` module of Python wrote each text, indented by two spaces and without escapes of non-ASCII characters. Then the members of each property bag were sorted, and its numbers rewritten in the form of ECMA-262, each number checked against `JSON.stringify` of Node;
 - [URI vectors](../specs/vectors/uris.json): each vector holds a path and the URI that the canonical form writes for it. Each URI was written by hand, then checked against `quote` of Python with the safe characters of section 7.
 
 Each vector states its case in `case` and `description`. Non-ASCII and decomposed characters are written as JSON escapes (`\u0301`), so that a reader sees which code points a vector holds. The expected identities were computed by a reference script independent of the implementation of Elenchos, except those of the cases `missing-field`, `partial-run`, `failed-run` and `keyed-entry`, which were computed by hand. When the sample drivers took the neutral names `lab` and `lab-other`, each expected identity was recomputed with `elenchos.profile.identities`, and checked against its former value with the tool component substituted, since a rename of a driver changes no other component. When the rules, resources, loci and discriminators taken from a consumer or from a tool that depends on Elenchos took neutral samples, each expected identity was recomputed the same way, and checked against its former value with each component mapped by a declared map of former to new values, the tool and the ordinal unchanged. The property names of the locus vectors were mapped the same way, and each resolution and each written locus was recomputed with `resolve_locus` and `entry_keys`.
@@ -431,7 +431,26 @@ RFC 8259 states the encoding:
 - §8.1 [fetch]: "JSON text exchanged between systems that are not part of a closed ecosystem MUST be encoded using UTF-8 [RFC3629]." Further: "Implementations MUST NOT add a byte order mark (U+FEFF) to the beginning of a networked-transmitted JSON text."
 - §4 [fetch]: "Implementations whose behavior does not depend on member ordering will be interoperable".
 
-The members of each object follow the order of the canonical vectors. A reader of a log depends on no order, as §4 advises. The order of the vectors serves the writers alone: it makes their bytes agree.
+The members of each object of SARIF follow the order of the canonical vectors. A reader of a log depends on no order, as §4 advises. The order of the vectors serves the writers alone: it makes their bytes agree.
+
+**Property bags.** In a property bag, the producer chooses the values (SARIF §3.8.1). The canonical form writes these values by two rules of RFC 8785:
+
+- a bag and each object inside it sort their members by the UTF-16 code units of the names. Each array keeps the order of its items;
+- each number takes the form of §7.1.12.1 of ECMA-262. RFC 8785 cites that section, and `JSON.stringify` writes this form.
+
+A JavaScript object places integer-like names before the other names, so it loses the order of the input. A sort yields one order from any order of the input. The writers refuse three kinds of value, since the two languages would not write them alike:
+
+- a non-finite number: JSON excludes NaN and the infinities;
+- an integer beyond 2^53 - 1 in magnitude: a double does not hold it exactly;
+- a lone surrogate in any string of the log: UTF-8 cannot encode it.
+
+RFC 8785 states these rules for its own canonical form:
+
+- §3.2.3 [fetch]: "JSON object properties MUST be sorted recursively", "but array element order MUST NOT be changed." Further: "Property name strings to be sorted are formatted as arrays of UTF-16 [UNICODE] code units."
+- §3.2.2.3 [fetch]: "Such data MUST be serialized according to Section 7.1.12.1 of [ECMA-262], including the "Note 2" enhancement." Its note adds that "occurrences of NaN or Infinity MUST cause a compliant JCS implementation to terminate with an appropriate error."
+- Appendix B [fetch]: "values that are to be interpreted as true integers SHOULD be in the range -9007199254740991 to 9007199254740991."
+
+The canonical form takes from RFC 8785 its rules on property bags alone. The objects of SARIF keep the order of the vectors, and the byte rules above already write the escapes of §3.2.2.2 of RFC 8785.
 
 ## 8. Unverified and open points
 
@@ -458,3 +477,4 @@ Marks follow the [legend of reading marks](../CONTRIBUTING.md#^reading-marks).
 - [oasis2023] ◐ [OASIS, *Static Analysis Results Interchange Format (SARIF) Version 2.1.0 Plus Errata 01*, OASIS Standard, 28 August 2023](https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/sarif-v2.1.0-errata01-os-complete.pdf); the cited clauses were read, as page images or through a fetch tool, and each quotation carries its own mark; the standard was not read in full
 - [rfc3986] ◐ [T. Berners-Lee, R. Fielding and L. Masinter, *Uniform Resource Identifier (URI): Generic Syntax*, RFC 3986, January 2005](https://www.rfc-editor.org/rfc/rfc3986.txt); sections 2.1, 2.2, 2.3, 3.3 and 4.2 were read through a fetch tool
 - [rfc8259] ◐ [T. Bray, *The JavaScript Object Notation (JSON) Data Interchange Format*, RFC 8259, December 2017](https://www.rfc-editor.org/rfc/rfc8259.txt); sections 1, 4 and 8.1 were read through a fetch tool
+- [rfc8785] ◐ [A. Rundgren, B. Jordan and S. Erdtman, *JSON Canonicalization Scheme (JCS)*, RFC 8785, June 2020](https://www.rfc-editor.org/rfc/rfc8785.html); sections 3.2.2.2, 3.2.2.3, 3.2.3 and appendix B were read through a fetch tool

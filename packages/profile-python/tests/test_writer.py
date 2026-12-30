@@ -95,7 +95,8 @@ def test_the_writer_builds_the_canonical_log(vector: dict[str, Any]) -> None:
 @pytest.mark.parametrize("vector", URIS, ids=[v["case"] for v in URIS])
 def test_the_writer_encodes_the_uri_of_each_path(vector: dict[str, Any]) -> None:
     """The URI that the writer writes for a `path:` resource equals the URI of the vector."""
-    log = build_log(TOOL, [Finding("example/broken", "x", f"path:{vector['path']}")])
+    path = vector["path"]
+    log = build_log(TOOL, [Finding("example/broken", "x", f"path:{path}")])
     location = log["runs"][0]["results"][0]["locations"][0]
     assert location["physicalLocation"]["artifactLocation"]["uri"] == vector["uri"]
 
@@ -185,3 +186,48 @@ def test_the_writer_refuses_the_driver_of_the_gate() -> None:
     """A producer never names its driver `elenchos`."""
     with pytest.raises(ProfileError, match="elenchos"):
         build_log(Tool("elenchos", "0.0.0", []), [])
+
+
+@pytest.mark.parametrize(
+    ("value", "fragment"),
+    [
+        (float("nan"), "not finite"),
+        (float("inf"), "not finite"),
+        (-float("inf"), "not finite"),
+        (2**53, "exceeds 2\\^53 - 1"),
+        (-(2**53), "exceeds 2\\^53 - 1"),
+        ("a\ud800b", "lone surrogate"),
+        ({1: "one"}, "is not a string"),
+        ({"a", "b"}, "is not JSON"),
+    ],
+    ids=[
+        "nan",
+        "infinity",
+        "negative-infinity",
+        "integer-above-the-doubles",
+        "integer-below-the-doubles",
+        "lone-surrogate",
+        "integer-member-name",
+        "set",
+    ],
+)
+def test_the_writer_refuses_a_property_value_outside_the_canonical_form(
+    value: Any, fragment: str
+) -> None:
+    """A property value that JSON excludes, or that the two languages write apart, is refused."""
+    finding = Finding("example/broken", "x", "path:a.md", properties={"lab/value": value})
+    with pytest.raises(ProfileError, match=fragment):
+        build_log(TOOL, [finding])
+
+
+def test_the_writer_refuses_a_lone_surrogate_in_a_message() -> None:
+    """Every string of the log is checked, since UTF-8 cannot encode a lone surrogate."""
+    with pytest.raises(ProfileError, match="lone surrogate"):
+        build_log(TOOL, [Finding("example/broken", "a\udfffb", "path:a.md")])
+
+
+def test_the_writer_admits_the_largest_exact_integer() -> None:
+    """The integers of magnitude up to 2^53 - 1 are written as they are."""
+    for value in (2**53 - 1, -(2**53 - 1)):
+        finding = Finding("example/broken", "x", "path:a.md", properties={"lab/value": value})
+        assert f'"lab/value": {value}\n' in log_text(build_log(TOOL, [finding]))

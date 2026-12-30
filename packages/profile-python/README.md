@@ -31,7 +31,7 @@ The module `elenchos_profile` is the interface, and its `__all__` lists every pu
 | Name | Returns |
 | --- | --- |
 | `build_log(tool, findings, outcome=Complete(), column_kind="unicodeCodePoints", properties=None)` | the log of one run in the canonical form; raises `ProfileError` when the records give no conforming log |
-| `log_text(log)` | the canonical text of a log |
+| `log_text(log)` | the canonical text of a log; raises `ProfileError` on a value outside the canonical form |
 | `write_log(path, log)` | `None`; writes the canonical text to the file, and creates its folder |
 | `Tool`, `Rule`, `Finding`, `Region` | the records of a run: the producer and its rules, each finding with its resource, locus, file and region |
 | `Complete`, `Incomplete` | the outcome of a run; an incomplete run states its reasons, and whether its analysis began |

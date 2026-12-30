@@ -611,7 +611,7 @@
         }
       ]
     },
-    "text": "{\n  \"version\": \"2.1.0\",\n  \"$schema\": \"https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"lab\",\n          \"version\": \"0.0.0\",\n          \"isComprehensive\": true,\n          \"rules\": [\n            {\n              \"id\": \"example/forbidden-term\",\n              \"shortDescription\": {\n                \"text\": \"the rule example/forbidden-term\"\n              },\n              \"defaultConfiguration\": {\n                \"level\": \"warning\"\n              },\n              \"properties\": {\n                \"lab/category\": \"terms\"\n              }\n            }\n          ]\n        }\n      },\n      \"invocations\": [\n        {\n          \"executionSuccessful\": true\n        }\n      ],\n      \"columnKind\": \"utf16CodeUnits\",\n      \"results\": [\n        {\n          \"ruleId\": \"example/forbidden-term\",\n          \"level\": \"error\",\n          \"message\": {\n            \"text\": \"the term \u2605 is forbidden\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"docs/a.md\",\n                  \"uriBaseId\": \"SRCROOT\"\n                },\n                \"region\": {\n                  \"startLine\": 3,\n                  \"startColumn\": 1,\n                  \"endLine\": 4,\n                  \"endColumn\": 7\n                }\n              },\n              \"logicalLocations\": [\n                {\n                  \"name\": \"path:docs/a.md#/sections/id=intro\"\n                }\n              ]\n            }\n          ],\n          \"partialFingerprints\": {\n            \"discriminator/v1\": \"\u2605\"\n          },\n          \"properties\": {\n            \"lab/detail\": {\n              \"term\": \"\u2605\",\n              \"count\": 2\n            }\n          }\n        }\n      ],\n      \"properties\": {\n        \"lab/scope\": [\n          \"docs/\"\n        ]\n      }\n    }\n  ]\n}\n"
+    "text": "{\n  \"version\": \"2.1.0\",\n  \"$schema\": \"https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"lab\",\n          \"version\": \"0.0.0\",\n          \"isComprehensive\": true,\n          \"rules\": [\n            {\n              \"id\": \"example/forbidden-term\",\n              \"shortDescription\": {\n                \"text\": \"the rule example/forbidden-term\"\n              },\n              \"defaultConfiguration\": {\n                \"level\": \"warning\"\n              },\n              \"properties\": {\n                \"lab/category\": \"terms\"\n              }\n            }\n          ]\n        }\n      },\n      \"invocations\": [\n        {\n          \"executionSuccessful\": true\n        }\n      ],\n      \"columnKind\": \"utf16CodeUnits\",\n      \"results\": [\n        {\n          \"ruleId\": \"example/forbidden-term\",\n          \"level\": \"error\",\n          \"message\": {\n            \"text\": \"the term \u2605 is forbidden\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"docs/a.md\",\n                  \"uriBaseId\": \"SRCROOT\"\n                },\n                \"region\": {\n                  \"startLine\": 3,\n                  \"startColumn\": 1,\n                  \"endLine\": 4,\n                  \"endColumn\": 7\n                }\n              },\n              \"logicalLocations\": [\n                {\n                  \"name\": \"path:docs/a.md#/sections/id=intro\"\n                }\n              ]\n            }\n          ],\n          \"partialFingerprints\": {\n            \"discriminator/v1\": \"\u2605\"\n          },\n          \"properties\": {\n            \"lab/detail\": {\n              \"count\": 2,\n              \"term\": \"\u2605\"\n            }\n          }\n        }\n      ],\n      \"properties\": {\n        \"lab/scope\": [\n          \"docs/\"\n        ]\n      }\n    }\n  ]\n}\n"
   },
   {
     "case": "escapes-and-folder",
@@ -697,5 +697,142 @@
       ]
     },
     "text": "{\n  \"version\": \"2.1.0\",\n  \"$schema\": \"https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"lab\",\n          \"version\": \"0.0.0\",\n          \"isComprehensive\": true,\n          \"rules\": [\n            {\n              \"id\": \"example/broken\",\n              \"shortDescription\": {\n                \"text\": \"the rule example/broken\"\n              },\n              \"defaultConfiguration\": {\n                \"level\": \"note\"\n              }\n            }\n          ]\n        }\n      },\n      \"invocations\": [\n        {\n          \"executionSuccessful\": true\n        }\n      ],\n      \"columnKind\": \"unicodeCodePoints\",\n      \"results\": [\n        {\n          \"ruleId\": \"example/broken\",\n          \"level\": \"note\",\n          \"message\": {\n            \"text\": \"a \\\"quoted\\\" path\\\\name, a tab\\there and a unit separator \\u001f\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"docs/root/\",\n                  \"uriBaseId\": \"SRCROOT\"\n                }\n              },\n              \"logicalLocations\": [\n                {\n                  \"name\": \"path:docs/root/\"\n                }\n              ]\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}\n"
+  },
+  {
+    "case": "property-values",
+    "description": "a property bag holding numbers written in the form of ECMA-262, and objects whose members are sorted by UTF-16 code units: integer-like names, and a character beyond U+FFFF placed before U+E000",
+    "input": {
+      "tool": {
+        "name": "lab",
+        "version": "0.0.0",
+        "rules": [
+          {
+            "id": "example/measure",
+            "description": "the rule example/measure",
+            "level": "note"
+          }
+        ]
+      },
+      "findings": [
+        {
+          "ruleId": "example/measure",
+          "message": "the measures of the record",
+          "resource": "id:item-ab12",
+          "properties": {
+            "lab/values": {
+              "ratio": 1.0,
+              "small": 1e-07,
+              "tiny": 1e-06,
+              "large": 1e+21,
+              "mid": 1e+20,
+              "exact": 1.2345678901234568e+17,
+              "negative-zero": -0.0,
+              "half": -2.5,
+              "count": 9007199254740991
+            },
+            "lab/order": {
+              "b": "c",
+              "10": "a",
+              "\ue000": "d",
+              "9": "b",
+              "\ud83d\ude00": "e",
+              "B": "f"
+            },
+            "lab/list": [
+              3,
+              1,
+              {
+                "z": 1,
+                "a": 2
+              }
+            ]
+          }
+        }
+      ],
+      "outcome": {
+        "kind": "complete"
+      },
+      "columnKind": "unicodeCodePoints"
+    },
+    "log": {
+      "version": "2.1.0",
+      "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+      "runs": [
+        {
+          "tool": {
+            "driver": {
+              "name": "lab",
+              "version": "0.0.0",
+              "isComprehensive": true,
+              "rules": [
+                {
+                  "id": "example/measure",
+                  "shortDescription": {
+                    "text": "the rule example/measure"
+                  },
+                  "defaultConfiguration": {
+                    "level": "note"
+                  }
+                }
+              ]
+            }
+          },
+          "invocations": [
+            {
+              "executionSuccessful": true
+            }
+          ],
+          "columnKind": "unicodeCodePoints",
+          "results": [
+            {
+              "ruleId": "example/measure",
+              "level": "note",
+              "message": {
+                "text": "the measures of the record"
+              },
+              "locations": [
+                {
+                  "logicalLocations": [
+                    {
+                      "name": "id:item-ab12"
+                    }
+                  ]
+                }
+              ],
+              "properties": {
+                "lab/values": {
+                  "ratio": 1.0,
+                  "small": 1e-07,
+                  "tiny": 1e-06,
+                  "large": 1e+21,
+                  "mid": 1e+20,
+                  "exact": 1.2345678901234568e+17,
+                  "negative-zero": -0.0,
+                  "half": -2.5,
+                  "count": 9007199254740991
+                },
+                "lab/order": {
+                  "b": "c",
+                  "10": "a",
+                  "\ue000": "d",
+                  "9": "b",
+                  "\ud83d\ude00": "e",
+                  "B": "f"
+                },
+                "lab/list": [
+                  3,
+                  1,
+                  {
+                    "z": 1,
+                    "a": 2
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "text": "{\n  \"version\": \"2.1.0\",\n  \"$schema\": \"https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"lab\",\n          \"version\": \"0.0.0\",\n          \"isComprehensive\": true,\n          \"rules\": [\n            {\n              \"id\": \"example/measure\",\n              \"shortDescription\": {\n                \"text\": \"the rule example/measure\"\n              },\n              \"defaultConfiguration\": {\n                \"level\": \"note\"\n              }\n            }\n          ]\n        }\n      },\n      \"invocations\": [\n        {\n          \"executionSuccessful\": true\n        }\n      ],\n      \"columnKind\": \"unicodeCodePoints\",\n      \"results\": [\n        {\n          \"ruleId\": \"example/measure\",\n          \"level\": \"note\",\n          \"message\": {\n            \"text\": \"the measures of the record\"\n          },\n          \"locations\": [\n            {\n              \"logicalLocations\": [\n                {\n                  \"name\": \"id:item-ab12\"\n                }\n              ]\n            }\n          ],\n          \"properties\": {\n            \"lab/list\": [\n              3,\n              1,\n              {\n                \"a\": 2,\n                \"z\": 1\n              }\n            ],\n            \"lab/order\": {\n              \"10\": \"a\",\n              \"9\": \"b\",\n              \"B\": \"f\",\n              \"b\": \"c\",\n              \"\ud83d\ude00\": \"e\",\n              \"\ue000\": \"d\"\n            },\n            \"lab/values\": {\n              \"count\": 9007199254740991,\n              \"exact\": 123456789012345680,\n              \"half\": -2.5,\n              \"large\": 1e+21,\n              \"mid\": 100000000000000000000,\n              \"negative-zero\": 0,\n              \"ratio\": 1,\n              \"small\": 1e-7,\n              \"tiny\": 0.000001\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n"
   }
 ]
