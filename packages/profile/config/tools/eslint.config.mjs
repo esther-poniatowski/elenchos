@@ -5,7 +5,8 @@
 // --------
 // - Type-aware TypeScript rules.
 // - Boundaries: the modules of `src/` import neither a host library nor Node, so that the package
-//   runs in Obsidian on mobile; only the tests, the scripts and the tool configurations import Node.
+//   runs in Obsidian on mobile. Only `src/node.ts`, the entry `@elenchos/profile/node` that writes a
+//   file, the tests, the scripts and the tool configurations import Node.
 // =================================================================================================
 import { fileURLToPath } from "node:url";
 import tseslint from "typescript-eslint";
@@ -26,6 +27,7 @@ export default tseslint.config(
   },
   {
     files: ["src/**/*.ts"],
+    ignores: ["src/node.ts"],
     rules: {
       "no-restricted-imports": [
         "error",

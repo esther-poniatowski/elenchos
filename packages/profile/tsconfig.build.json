@@ -1,5 +1,6 @@
-// Emission of the package: JavaScript and declarations of `src/` into `dist/`. The sources import no
-// Node module, so the build loads no Node types.
+// Emission of the package: JavaScript and declarations of `src/` into `dist/`. Only `src/node.ts`, the
+// entry `@elenchos/profile/node`, imports a Node module, and the build loads the Node types for it;
+// the lint configuration keeps every other module free of Node modules.
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
@@ -8,7 +9,7 @@
     "sourceMap": false,
     "rootDir": "src",
     "outDir": "dist",
-    "types": []
+    "types": ["node"]
   },
   "include": ["src/**/*.ts"]
 }

@@ -1,7 +1,7 @@
 {
   "name": "@elenchos/profile",
-  "version": "0.1.0",
-  "description": "Checks a findings log against the profile of Elenchos, and reads the location names and the loci of its findings, in TypeScript.",
+  "version": "0.2.0",
+  "description": "Checks and writes a findings log in the profile of Elenchos, and reads the location names and the loci of its findings, in TypeScript.",
   "author": "Esther Poniatowski",
   "license": "GPL-3.0-or-later",
   "repository": {
@@ -22,6 +22,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js"
     }
   },
   "sideEffects": false,

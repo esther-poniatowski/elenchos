@@ -373,7 +373,7 @@ A producer checks its log with the implementations that Elenchos publishes, read
 
 - the schema of a producer log, [findings-profile.v1.schema.json](../packages/profile-python/src/elenchos_profile/schemas/findings-profile.v1.schema.json), of absolute `$id` `https://github.com/esther-poniatowski/elenchos/specs/schemas/findings-profile.v1.schema.json`. The schema holds every rule of sections 3 and 4 expressible in JSON Schema, and its patterns follow ECMA-262. A log carries no `_schema`, so the registry of Elenchos lists the schema as a resource under its `$id`, and as no contract;
 - the module `elenchos_profile` of the Python distribution `elenchos-profile`, in `packages/profile-python`, independent of the gate. Its function `build_log` builds a log in the canonical form of [section 7](#7-canonical-form) from typed records of the run, and its function `write_log` writes its text. Its function `violations` checks a log against the schema and against the four rules listed below. Its function `identities` returns the identities written by the gate. Its functions `resolve_locus` and `entry_keys` read and write loci, keyed tokens included;
-- the TypeScript package `@elenchos/profile`, in `packages/profile`. Its function `violations` checks a log against the same schema and the same four rules. Its functions `splitLocationName` and `resolveLocus` read the name and the locus of a finding. The package leaves identities to the Python module, since only consumers in Python build them.
+- the TypeScript package `@elenchos/profile`, in `packages/profile`. Its function `buildLog` builds the log of the same input in the canonical form, and its function `logText` writes the same bytes as the Python module. Its entry `@elenchos/profile/node` adds `writeLog`. Its function `violations` checks a log against the same schema and the same four rules. Its functions `splitLocationName` and `resolveLocus` read the name and the locus of a finding. The package leaves identities to the Python module, since only consumers in Python build them.
 
 Four rules relate two members of a log, and lie outside JSON Schema:
 
@@ -441,7 +441,7 @@ The members of each object of SARIF follow the order of the canonical vectors. A
 A JavaScript object places integer-like names before the other names, so it loses the order of the input. A sort yields one order from any order of the input. The writers refuse three kinds of value, since the two languages would not write them alike:
 
 - a non-finite number: JSON excludes NaN and the infinities;
-- an integer beyond 2^53 - 1 in magnitude: a double does not hold it exactly;
+- an integer beyond 2^53 - 1 in magnitude, held by a type of integers such as `int` in Python: a double does not hold it exactly. A double beyond that bound, such as `1e20`, takes the form of ECMA-262;
 - a lone surrogate in any string of the log: UTF-8 cannot encode it.
 
 RFC 8785 states these rules for its own canonical form:
