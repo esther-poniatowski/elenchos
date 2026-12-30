@@ -3,7 +3,7 @@ tags:
   - decision
 status: accepted
 created: 2026-10-31
-revised: 2026-11-19
+revised: 2026-12-30
 index: "[Architecture decisions](docs/adr/_index.md)"
 aliases:
   - Findings profile decision
@@ -25,6 +25,8 @@ The [decision on tool roles](https://github.com/esther-poniatowski/geonexus/blob
 **Complete list of rules.** The driver lists every rule that the tool can emit, whether or not the run emits it. ^rules
 
 **Incomplete runs declared as failed.** A partial run, stopped by design, and a failed run both hold one invocation with `executionSuccessful` false and a notification of level `error` stating why the analysis stopped. A partial run holds the results detected before the stop; a failed run whose analysis never began omits `results`. ^incomplete-runs
+
+**Unanalyzed targets as results.** When a producer cannot analyze one target, it reports a result located at the target. The producer still analyzes the other targets. A folder absent from the workspace is such a target. The result has the level `error` and a rule of the reserved namespace `target/`. A run is incomplete only when the analysis as a whole cannot proceed, such as on an invalid configuration or on an invalid declared input. ^unanalyzed-targets
 
 **Locations without a node of their own.** A finding on a field absent from the record takes the region of the closest existing ancestor node, and keeps the pointer of the missing field as locus. A finding on a file that exists only in a fetched dependency source is located where the consumer would materialize the file. A field path converts to a JSON Pointer by the [field-path specification of Anagraphe](https://github.com/esther-poniatowski/anagraphe/blob/main/docs/specification/field-paths.md), which the profile cites. ^absent-nodes
 
@@ -142,6 +144,16 @@ The [decision on tool roles](https://github.com/esther-poniatowski/geonexus/blob
 | An invocation that succeeded, with a notification of level `warning` | Does not call a deliberate stop a failure | The standard attaches no incompleteness to a successful run, so other consumers would take the results as complete |
 | **An invocation that failed, with a notification of level `error`** | The standard states the consequence sought (§3.20.21); one form for a partial run and a crash | Taken. A run stopped by design is labelled failed, which the notification qualifies |
 
+**Report of an unanalyzed target.**
+
+| Option | Benefit | Reason it is not taken |
+| ------ | ------- | ---------------------- |
+| An incomplete run, stopped at the target | No rule to name | The other targets lose their analysis, and the gate locates the failure at the check, not at the target |
+| A located result under a rule named by each producer | No reserved name | A reader of the merged log cannot select the unanalyzed targets of every tool by one name |
+| A located result under one shared rule, `target/unanalyzed` | One exact name for every case | Merges cases that take different repairs, such as a member without checkout and a member whose command fails |
+| A located result of `kind` `"open"` | The standard names an undecided result | §3.27.10 then forces the level `"none"`, so an unanalyzed target never blocks |
+| **A located result of level `error`, under a rule of the reserved namespace `target/`** | One prefix selects every case, and each case keeps its rule | Taken |
+
 **Region of a field absent from the record.**
 
 | Option | Benefit | Reason it is not taken |
@@ -168,6 +180,7 @@ The [decision on tool roles](https://github.com/esther-poniatowski/geonexus/blob
 - **Baselines.** The current count baselines convert into suppressions through the ordinal, one identity per counted instance.
 - **Prose rules.** A locus for prose rules (Hermeneia, glossary occurrences) remains open. A new locus type, such as `section:`, takes a new version of the profile and of its key.
 - **Producers in place.** Ekthesis and Kleisis list every rule and derive their discriminators from each result alone. Ekthesis must give a finding on an absent field the region of the closest existing ancestor, where it now writes none. Kleisis must declare each run stopped at a first failure as an incomplete run.
+- **Unanalyzed targets.** Stelion renames `member/skipped`, `member/failed` and `member/no-log` to `target/skipped`, `target/failed` and `target/no-log`. Vitruv reports a tool folder absent from the workspace as a result of `target/absent-folder`; before, such a folder stopped its run.
 - **Normalization.** The whole identity string is not NFC in general, since an escape can precede a combining mark. Every consumer compares identities code point by code point, without normalizing them again.
 
 ---

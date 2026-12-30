@@ -78,7 +78,7 @@ Each quotation carries one of three marks:
 
 The standard admits both a complete list and a list restricted to the run. The profile requires the complete list, for two reasons. First, the descriptors of a run then depend on the version of the tool alone, not on the findings of the run, as the discriminator does ([section 4.6](#46-partialfingerprints-and-fingerprints)). Second, a reader of the log learns which rules the tool evaluates, including those that found nothing. Each `ruleId` of a result names one descriptor of the list. The gate does not check the list, since neither the identity nor the verdict depends on it.
 
-**Incomplete runs.** A run is *complete* when the producer evaluated every rule on every target. Otherwise, it is *incomplete*, in one of two forms:
+**Incomplete runs.** A run is *complete* when the producer evaluated every rule on every target, apart from the unanalyzed targets reported as results (below). Otherwise, it is *incomplete*, in one of two forms:
 
 - a *partial* run stops by design before the end of its analysis, for instance at the first failure of a producer whose stages each consume the output of the previous one;
 - a *failed* run stops because the producer crashed, or could not begin its analysis.
@@ -98,6 +98,8 @@ The standard attaches the consequence sought, results that a consumer must not t
 - an incomplete run whose analysis began, partial or failed, holds in `results` every result detected before the stop, as §3.14.23 requires;
 - a failed run whose analysis never began omits `results`. It never writes `null`, which the text admits but the schema excludes by typing `results` as an array;
 - a complete run either omits `invocations`, or holds one invocation whose `executionSuccessful` is `true` and which holds no notification of level `"error"`.
+
+**Unanalyzed targets.** When a producer cannot analyze one target, it reports a result located at that target. The producer still analyzes the other targets, and its run stays complete. Examples of such targets are a folder absent from the workspace and a member whose command fails. The result has the level `"error"`, since the findings of the target are unknown. Its rule belongs to the namespace `target/` ([section 4.1](#41-ruleid)). A run is incomplete only when the analysis as a whole cannot proceed, such as on an invalid configuration or on an invalid declared input. Thus the gate judges the unanalyzed target under the policy of its resource, and the other targets keep their results.
 
 A crashed producer reports itself in one of two ways. When it can still write its log, it writes a failed run, optionally with the `exception` of the notification, and exits with a status declared by the consumer. When it cannot, it writes no log or exits with an undeclared status, and the gate reports the check as failed ([section 3, run of the gate](#3-log-and-run)).
 
@@ -150,6 +152,8 @@ The rule is looked up in `theTool` (§3.27.6, §3.27.7 [p. 103–104]), so a `ru
 
 - `/` inside a `ruleId` is meaningful: the leading components name the rule, and further components refine it;
 - a rule moved from one tool to another changes its identity, so the gate reads a declared rename ([section 5.5](#55-renames)).
+
+**Reserved namespace.** The leading component `target` is reserved for the results of unanalyzed targets ([section 3, unanalyzed targets](#3-log-and-run)). A producer names each reason for an unanalyzed target by a rule `target/<reason>`, such as `target/absent-folder`, and gives this component to no other rule. Thus a reader of the merged log selects the unanalyzed targets of every tool by the prefix `target/`, while each reason keeps its own rule and its own repair.
 
 ### 4.2 `level`
 
