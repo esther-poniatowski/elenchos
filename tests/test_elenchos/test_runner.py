@@ -10,6 +10,8 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
+from elenchos_profile._sarif import FINGERPRINT_KEY
+
 from elenchos.cli import EXIT_BLOCKED, EXIT_ERROR, EXIT_PASS, app
 from elenchos.config import Configuration, load_configuration
 from elenchos.runner import (
@@ -22,7 +24,6 @@ from elenchos.runner import (
     judge,
     run_check,
 )
-from elenchos.sarif import FINGERPRINT_KEY
 from elenchos.suppressions import load_suppressions
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "gate"

@@ -46,10 +46,12 @@ from pathlib import Path
 import re
 from typing import Any, Iterable, Mapping
 
+from elenchos_profile import ProfileError
+from elenchos_profile._identity import Identity
+from elenchos_profile._sarif import GATE_TOOL, JsonObject
+
 from .config import Renames
-from .errors import ConfigurationError, ProfileError
-from .identity import Identity
-from .sarif import GATE_TOOL, JsonObject
+from .errors import ConfigurationError
 
 SUPPRESSIONS_SCHEMA = "elenchos:suppressions@1"
 """Value of the key `_schema` of the suppressions format read by this release.

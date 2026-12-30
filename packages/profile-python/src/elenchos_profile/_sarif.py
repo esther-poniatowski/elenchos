@@ -34,8 +34,8 @@ import copy
 import re
 from typing import Any, Mapping
 
-from .errors import ProfileError
-from .identity import TOOL_PATTERN, Identity, OrderKey, number_occurrences
+from ._errors import ProfileError
+from ._identity import TOOL_PATTERN, Identity, OrderKey, number_occurrences
 
 FINGERPRINT_KEY = "elenchos/v1"
 """Key of the identity in `result.fingerprints`."""

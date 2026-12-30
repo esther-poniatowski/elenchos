@@ -6,11 +6,11 @@ from typing import Any
 
 import pytest
 
-from elenchos.errors import ProfileError
-from elenchos.identity import Identity
-from elenchos.sarif import FINGERPRINT_KEY, check_log, fingerprint_log
+from elenchos_profile import ProfileError
+from elenchos_profile._identity import Identity
+from elenchos_profile._sarif import FINGERPRINT_KEY, check_log, fingerprint_log
 
-VECTORS = Path(__file__).parents[2] / "specs" / "vectors"
+VECTORS = Path(__file__).parents[3] / "specs" / "vectors"
 IDENTITY_VECTORS: list[dict[str, Any]] = json.loads((VECTORS / "identity.json").read_text())
 REJECTED_VECTORS: list[dict[str, Any]] = json.loads((VECTORS / "rejected.json").read_text())
 

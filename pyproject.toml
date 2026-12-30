@@ -35,21 +35,21 @@ urls = {homepage = "https://github.com/esther-poniatowski/elenchos"}
 
 requires-python = ">=3.12"
 
+# The profile distribution lies in packages/profile-python and carries its own version, which the
+# pin below names exactly; a commit of Elenchos installs both distributions from that commit.
 dependencies = [
+    "elenchos-profile==0.1.0",
     "typer",
     "jsonschema>=4.18",
     "referencing",
-    # attrs lists the fields of a validator rebuilt in the class of its dialect that reads
-    # `x-entry-key`.
-    "attrs",
     # Hodegos resolves the root of a command and locates `elenchos.toml`.
     "hodegos>=0.1,<1",
 ]
 
 [project.optional-dependencies]
 # The check `elenchos validate` reads the records of the consumer through anagraphe-read and its
-# registry through Kleisis. A producer that only checks its logs with `elenchos.profile` installs
-# Elenchos without this extra.
+# registry through Kleisis. A producer that only checks its logs installs the distribution
+# `elenchos-profile` alone, without the gate.
 validate = [
     "pyyaml",
     "kleisis>=0.2,<1",
@@ -76,7 +76,7 @@ elenchos = "elenchos.cli:app"
 # --- Tool Configurations --------------------------------------------------------------------------
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "packages/profile-python/tests"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
 addopts = "-v --tb=short"

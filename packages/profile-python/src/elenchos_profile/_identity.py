@@ -40,7 +40,7 @@ import re
 import unicodedata
 from typing import Sequence
 
-from .errors import ProfileError
+from ._errors import ProfileError
 
 SEPARATOR = "|"
 """Separator of the components of an identity string."""

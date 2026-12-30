@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - `elenchos validate` validates the frontmatter of each note that names no contract against the metadata schema named by `indexes.metadata_schema` in the configuration of Anagraphe, under the rule `frontmatter/invalid`. A consumer that names such a schema may receive new findings. The extra `validate` requires `anagraphe-read` 0.15 or later.
 - `elenchos validate` reports each property excluded by `unevaluatedProperties: false` at its own pointer. The command reported the whole object once.
 - **Breaking.** `elenchos validate` rejects a text that breaks `format: date`, such as `2026-13-45`. The command read every `format` as an annotation. The other formats remain annotations ([record validation](docs/validation.md#^formats)). The function `elenchos.profile.keyed_validation` takes the formats to check as its argument `formats`.
+- The Python distribution `elenchos-profile`, in `packages/profile-python`, whose module `elenchos_profile` holds the interface of the findings profile. A producer installs it without the gate, since it requires only jsonschema, referencing and attrs. The distribution carries its own version, and `elenchos` requires it at the exact version of the same commit. A CI job runs its tests with the distribution installed alone ([decision on the profile](docs/adr/findings-profile.md#^publication)).
 
 ### Fixed
 
@@ -25,6 +26,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Changed
 
+- **Breaking.** The modules of the profile leave the distribution `elenchos`:
+  - `elenchos.identity`, `elenchos.sarif` and `elenchos.ecma` become the private modules `_identity`, `_sarif` and `_ecma` of `elenchos_profile`;
+  - `elenchos.profile` splits into the private modules `_violations` and `_loci` of `elenchos_profile`, and becomes a re-export of the interface of `elenchos_profile` until no producer imports it;
+  - `ProfileError` moves from `elenchos.errors` to `elenchos_profile`;
+  - the schema of a producer log moves to `packages/profile-python/src/elenchos_profile/schemas/`, and the registry of Kleisis no longer lists it as a resource. Its `$id` is unchanged.
+
+  When an environment installs `elenchos` from a commit, the environment also installs `elenchos-profile` from the same commit.
 - **Breaking.** The Python interface of the runner changes in three places:
   - the tuple `CheckOutcome.failures` replaces `CheckOutcome.failure`, since a check may fail once per log of its folder;
   - `Check.log` is None for a check that declares `logs`;

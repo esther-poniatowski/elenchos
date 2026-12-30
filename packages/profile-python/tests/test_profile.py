@@ -7,8 +7,7 @@ from typing import Any
 import pytest
 from referencing import Registry, Resource
 
-from elenchos.ecma import python_pattern
-from elenchos.profile import (
+from elenchos_profile import (
     PROFILE_SCHEMA_ID,
     Resolution,
     entry_keys,
@@ -17,8 +16,9 @@ from elenchos.profile import (
     resolve_locus,
     violations,
 )
+from elenchos_profile._ecma import python_pattern
 
-VECTORS = Path(__file__).parents[2] / "specs" / "vectors"
+VECTORS = Path(__file__).parents[3] / "specs" / "vectors"
 
 
 def load(name: str) -> list[dict[str, Any]]:

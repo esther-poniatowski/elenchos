@@ -1,11 +1,12 @@
-// Writes `src/generated/schema.ts` from the schema of a producer log that the Python package of
-// Elenchos ships, `src/elenchos/schemas/findings-profile.v1.schema.json`, so that the sources
-// import the schema without reading a file at run time. The JSON file stays the only source.
+// Writes `src/generated/schema.ts` from the schema of a producer log that the Python distribution
+// `elenchos-profile` ships in `packages/profile-python/src/elenchos_profile/schemas/`, so that the
+// sources import the schema without reading a file at run time. The JSON file stays the only
+// source.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const source = new URL(
-  "../../../src/elenchos/schemas/findings-profile.v1.schema.json",
+  "../../profile-python/src/elenchos_profile/schemas/findings-profile.v1.schema.json",
   import.meta.url,
 );
 const target = new URL("../src/generated/schema.ts", import.meta.url);

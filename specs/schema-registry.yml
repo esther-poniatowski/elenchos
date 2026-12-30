@@ -11,7 +11,6 @@ exports:
 resources:
   "https://github.com/esther-poniatowski/elenchos/specs/schemas/configuration.v3.schema.json": "src/elenchos/schemas/configuration.v3.schema.json"
   "https://github.com/esther-poniatowski/elenchos/specs/schemas/configuration.v4.schema.json": "src/elenchos/schemas/configuration.v4.schema.json"
-  "https://github.com/esther-poniatowski/elenchos/specs/schemas/findings-profile.v1.schema.json": "src/elenchos/schemas/findings-profile.v1.schema.json"
   "https://github.com/esther-poniatowski/elenchos/specs/schemas/suppressions.v1.schema.json": "src/elenchos/schemas/suppressions.v1.schema.json"
 keywords:
   "x-entry-key": "names the property, or the properties in order of preference, whose value keys each entry of a list in the locus of a finding"

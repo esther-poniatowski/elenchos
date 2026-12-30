@@ -1,0 +1,45 @@
+# elenchos-profile
+
+The distribution `elenchos-profile` implements the findings profile of Elenchos in Python, for a tool that writes or reads findings logs. The distribution offers four operations:
+
+- the check of a producer log against the profile;
+- the identity of each result of a log, as the gate writes it;
+- the name of a logical location, written from a resource and a locus, and split back into them;
+- the resolution of a locus against its document, and the writing of the locus of a node, keyed entries included.
+
+The specification is the [findings profile](../../docs/profile.md); the vectors of [`specs/vectors/`](../../specs/vectors) fix the verdicts, and the tests of the distribution run them. A producer depends on this distribution alone, without the gate. The gate of Elenchos, the distribution `elenchos`, depends on it.
+
+## Installation
+
+A producer names the distribution in the `dependencies` of its `pyproject.toml`, or under `pip` in its `environment.yml`. The requirement names a commit of Elenchos and the subdirectory of the distribution:
+
+```text
+elenchos-profile @ git+https://github.com/esther-poniatowski/elenchos.git@<commit>#subdirectory=packages/profile-python
+```
+
+The commit is a full commit identifier. When a producer and Elenchos change together, the producer installs a local clone of Elenchos in editable mode instead:
+
+```sh
+pip install -e ../elenchos/packages/profile-python
+```
+
+## Interface
+
+The module `elenchos_profile` is the interface, and its `__all__` lists every public name. The modules below it open on an underscore: they are private, and they can change without a change of the version.
+
+| Name | Returns |
+| --- | --- |
+| `violations(log)` | each `Violation` of a producer log: the JSON Pointer of the node and the broken rule; empty when the log conforms |
+| `identities(log)` | the identity of each result with its ordinal, in log order; raises `ProfileError` unless the gate accepts the log |
+| `location_name(resource, locus)` | the name of a logical location |
+| `split_location_name(name)` | the decoded resource and the locus of a name; raises `ProfileError` for a name that breaks the form of `location_name` |
+| `resolve_locus(document, locus)` | the `Resolution` of a pointer locus: the positional path of the deepest node reached and the tokens left below it; `None` for a typed locus |
+| `entry_keys(document, schema, registry=None)` | the `EntryKeys` of a document, whose method `locus(path)` writes the locus of a node with keyed tokens |
+| `pointer(path)` | the JSON Pointer of a positional path |
+| `profile_schema()` | the schema of a producer log |
+| `PROFILE_SCHEMA_ID` | the absolute `$id` of the schema of a producer log |
+| `ENTRY_KEY` | the keyword `x-entry-key`; a schema names with it the property that keys the entries of a list |
+
+## Version
+
+The version of the distribution is raised by hand when its interface or its behaviour changes, and the release of the gate leaves it unchanged. The distribution `elenchos` requires `elenchos-profile` at the exact version of the same commit.

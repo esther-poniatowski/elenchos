@@ -1,0 +1,61 @@
+# Project and package metadata for elenchos-profile, the Python interface of the findings profile.
+
+# --- Build System Requirements --------------------------------------------------------------------
+
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+
+# --- Package Metadata -----------------------------------------------------------------------------
+
+[project]
+name = "elenchos-profile"
+# The version of the interface of elenchos_profile, raised by hand when the interface or the
+# behaviour changes; the release of the gate does not stamp it.
+version = "0.1.0"
+authors = [{name = "Esther Poniatowski", email = "esther.poniatowski@ens.psl.eu"}]
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+readme = {file = "README.md", content-type = "text/markdown"}
+description = "Checks a SARIF 2.1.0 log against the findings profile of Elenchos, and reads its identities and loci."
+keywords = ["sarif", "findings", "fingerprints", "static analysis"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Development Status :: 2 - Pre-Alpha"
+]
+urls = {homepage = "https://github.com/esther-poniatowski/elenchos"}
+
+
+# --- Dependencies ---------------------------------------------------------------------------------
+
+requires-python = ">=3.12"
+
+dependencies = [
+    "jsonschema>=4.18",
+    "referencing",
+    # attrs lists the fields of a validator rebuilt in the class of its dialect that reads
+    # `x-entry-key`.
+    "attrs",
+]
+
+
+# --- Package Source Code --------------------------------------------------------------------------
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+elenchos_profile = ["py.typed", "schemas/*.json"]
+
+# --- Tool Configurations --------------------------------------------------------------------------
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"

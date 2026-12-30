@@ -27,4 +27,4 @@ npm installs no subdirectory of a Git repository, so each release of Elenchos at
 | `pointer(path)` | the JSON Pointer of a positional path |
 | `PROFILE_SCHEMA_ID` | the absolute `$id` of the schema of a producer log |
 
-The package leaves identities to the Python module `elenchos.profile`, since only consumers in Python build them.
+The package leaves identities to the Python distribution `elenchos-profile`, since only consumers in Python build them.

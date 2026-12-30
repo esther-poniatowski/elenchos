@@ -39,11 +39,9 @@ import subprocess
 from typing import Any, Mapping, Sequence
 from urllib.parse import quote
 
-from . import __version__
-from .config import LOG_SUFFIX, Check, Configuration, Policy
-from .errors import ProfileError
-from .identity import Identity
-from .sarif import (
+from elenchos_profile import ProfileError
+from elenchos_profile._identity import Identity
+from elenchos_profile._sarif import (
     FINGERPRINT_KEY,
     GATE_TOOL,
     SARIF_VERSION,
@@ -55,6 +53,9 @@ from .sarif import (
     stop_reasons,
     write_identity,
 )
+
+from . import __version__
+from .config import LOG_SUFFIX, Check, Configuration, Policy
 from .suppressions import Suppression
 
 SARIF_SCHEMA = (

@@ -22,18 +22,19 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install $(grep -oE 'git\+https://[^ ]+' environment.yml)
+          pip install -e packages/profile-python
           pip install -e ".[validate]"
           # environment.yml pins the checkers; pip and conda both read the form `name==version`.
           pip install $(grep -oE '(black|pylint|mypy)==[0-9.]+' environment.yml)
           pip install pytest pytest-cov
       - name: Check formatting (black)
-        run: black --check --config config/tools/black.toml src/ tests/
+        run: black --check --config config/tools/black.toml src/ tests/ packages/profile-python/src/ packages/profile-python/tests/
       - name: Run linter (pylint)
-        run: pylint --rcfile=config/tools/pylintrc.ini src/
+        run: pylint --rcfile=config/tools/pylintrc.ini src/ packages/profile-python/src/
       - name: Run type checker (mypy)
-        run: mypy --config-file config/tools/mypy.ini src/
+        run: mypy --config-file config/tools/mypy.ini src/ packages/profile-python/src/
       - name: Run tests
-        run: pytest tests/ -v --cov --cov-report=xml
+        run: pytest tests/ packages/profile-python/tests/ -v --cov --cov-report=xml
       - name: Run doctests
         run: pytest --doctest-modules src/elenchos
       - name: Upload coverage to Codecov
@@ -41,6 +42,25 @@ jobs:
         with:
           files: ./coverage.xml
           fail_ci_if_error: false
+
+  profile-python:
+    # The Python distribution of the findings profile, installed without the gate, so that an
+    # import of `elenchos` from the profile fails here.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the profile distribution alone
+        run: |
+          python -m pip install --upgrade pip
+          pip install ./packages/profile-python pytest
+      - name: Run tests
+        run: pytest packages/profile-python/tests/ -v
+      - name: Run doctests
+        run: pytest --doctest-modules --pyargs elenchos_profile
 
   profile-package:
     # The TypeScript implementation of the findings profile, which runs the vectors of specs/vectors/.

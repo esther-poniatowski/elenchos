@@ -24,11 +24,12 @@ from typing import Optional
 
 import typer
 
+from elenchos_profile._sarif import GATE_TOOL
+
 from . import info, __version__
 from .config import Configuration, discover_configuration, discover_root, load_configuration
 from .errors import ConfigurationError
 from .runner import Report, changed_paths, judge, run_check, write_log
-from .sarif import GATE_TOOL
 from .suppressions import Suppression, apply_renames, load_suppressions, write_suppressions
 
 EXIT_PASS = 0

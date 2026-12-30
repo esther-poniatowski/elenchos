@@ -27,8 +27,8 @@ Pre-alpha. The package provides the profile, the identity builder of the profile
 
 The profile is published in three forms. A producer pins one of them at a commit of this repository to check its log:
 
-- the schema `src/elenchos/schemas/findings-profile.v1.schema.json`;
-- the Python module `elenchos.profile`;
+- the schema `packages/profile-python/src/elenchos_profile/schemas/findings-profile.v1.schema.json`;
+- the Python distribution `elenchos-profile`, in `packages/profile-python`, independent of the gate;
 - the TypeScript package `@elenchos/profile`, in `packages/profile`.
 
 The command `validate` checks each record of the consumer against the schema named by its binding. The command needs the extra `elenchos[validate]`.

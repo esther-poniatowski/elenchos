@@ -92,4 +92,4 @@ scope = "paths"
 
 ## 4. Installation
 
-The check needs the extra `validate`: `pip install "elenchos[validate]"`. The extra installs `anagraphe-read`, Kleisis and PyYAML. The gate and the module `elenchos.profile` need none of these packages. pip finds the sibling tools on no index, so an environment installs Hodegos, Kleisis, Merismos and `anagraphe-read` first, from the commits that `environment.yml` pins.
+The check needs the extra `validate`: `pip install "elenchos[validate]"`. The extra installs `anagraphe-read`, Kleisis and PyYAML. The gate and the distribution `elenchos-profile` need none of these packages. pip finds the sibling tools on no index, so an environment installs Hodegos, Kleisis, Merismos and `anagraphe-read` first, from the commits that `environment.yml` pins. The gate requires `elenchos-profile` from its own commit. An environment installs that distribution from the subdirectory `packages/profile-python` of the commit.

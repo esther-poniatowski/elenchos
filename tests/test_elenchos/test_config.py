@@ -8,6 +8,9 @@ from typing import Any, Callable
 
 import pytest
 
+from elenchos_profile import ProfileError
+from elenchos_profile._sarif import check_log
+
 from elenchos.config import (
     DEFAULT_EXIT_CODES,
     Check,
@@ -16,8 +19,7 @@ from elenchos.config import (
     discover_root,
     parse_configuration,
 )
-from elenchos.errors import ConfigurationError, ProfileError
-from elenchos.sarif import check_log
+from elenchos.errors import ConfigurationError
 from elenchos.suppressions import parse_suppressions, write_suppressions
 
 SPECS = Path(__file__).parents[2] / "specs"

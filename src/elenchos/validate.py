@@ -49,12 +49,13 @@ from referencing import Registry, Resource
 from referencing.exceptions import NoSuchResource, Unresolvable
 from referencing.jsonschema import DRAFT202012
 
+from elenchos_profile._ecma import ecma_pattern, python_schema
+from elenchos_profile._loci import EntryKeys, keyed_validation, pointer
+from elenchos_profile._sarif import DISCRIMINATOR_KEY, location_name
+
 from . import __version__
-from .ecma import ecma_pattern, python_schema
 from .errors import ConfigurationError
-from .profile import EntryKeys, keyed_validation, pointer
 from .runner import SARIF_SCHEMA
-from .sarif import DISCRIMINATOR_KEY, location_name
 
 TOOL = "elenchos-validate"
 """Driver name of the log of the check; `elenchos` names the run of the gate alone."""

@@ -6,9 +6,9 @@ from typing import Any
 
 import pytest
 
-from elenchos.errors import ProfileError
-from elenchos.identity import Identity, escape, number_occurrences, unescape
-from elenchos.sarif import (
+from elenchos_profile import ProfileError
+from elenchos_profile._identity import Identity, escape, number_occurrences, unescape
+from elenchos_profile._sarif import (
     DISCRIMINATOR_KEY,
     FINGERPRINT_KEY,
     fingerprint_log,

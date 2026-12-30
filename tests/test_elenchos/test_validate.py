@@ -6,8 +6,9 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
+from elenchos_profile import identities, violations
+
 from elenchos.cli import app
-from elenchos.profile import identities, violations
 from elenchos.validate import (
     FRONTMATTER,
     INVALID,

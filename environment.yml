@@ -26,6 +26,8 @@ dependencies:
   # reference, which a conda dependency cannot name.
   - pip
   - pip:
+      # The profile distribution of this clone, which the gate requires at its exact version.
+      - -e packages/profile-python
       - hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@8b79ceea43169478ec1210c5670616b0de665b86
       # Required by the extra `validate`; Merismos is required by anagraphe-read.
       - kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@17ffcb6fcb972c5729b318061b97a0f2a28c2d82

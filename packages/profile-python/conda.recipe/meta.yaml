@@ -1,0 +1,75 @@
+# ==================================================================================================
+# Conda Recipe for elenchos-profile Package
+#
+# File: `packages/profile-python/conda.recipe/meta.yaml`
+#
+# Build recipe for the Python interface of the findings profile, which the conda package of the gate
+# requires. The recipe at the root of the repository builds the gate.
+#
+# Notes
+# -----
+# Metadata is dynamically extracted from the `pyproject.toml` file of the profile distribution to
+# ensure consistency with its configuration.
+#
+# Synchronized fields:
+#
+# - `name`
+# - `version`
+# - `description`
+# - `license`
+# - `license_file`      (from `license-files`)
+# - `requirements: run` (runtime dependencies, from `dependencies`)
+# - `url`               ("homepage" URL)
+#
+# The source is the whole repository, since the license of the profile distribution is a symbolic
+# link to the license at the root, which a copy of `packages/profile-python` alone would break.
+#
+# Variables
+# ---------
+# - `pyproject`: Loaded metadata from `pyproject.toml` using Jinja2 templating. The path starts from
+#   the folder of the recipe; a path from the source would name the file of the gate.
+#
+# See Also
+# --------
+# `conda.recipe/meta.yaml`: Recipe of the gate.
+# ==================================================================================================
+
+{% set pyproject = load_file_data('../pyproject.toml', from_recipe_dir=True) %}
+
+package:
+  name: {{ pyproject.project.name | lower }}
+  version: {{ pyproject.project.version }}
+
+source:
+  path: {{ RECIPE_DIR }}/../../..
+
+build:
+  script: python -m pip install ./packages/profile-python --no-deps --ignore-installed --no-build-isolation -vv
+  noarch: python
+
+requirements:
+  host:
+    - python {{ pyproject.project["requires-python"] }}
+    - pip
+    - setuptools >=61
+    - wheel
+  run:
+    - python {{ pyproject.project["requires-python"] }}
+    {% for dep in pyproject.project["dependencies"] %}
+    - {{ dep }}
+    {% endfor %}
+
+# The test environment holds the run requirements, so the build fails when no channel serves one.
+test:
+  imports:
+    - elenchos_profile
+
+about:
+  summary: {{ pyproject.project.description }}
+  license: {{ pyproject.project.license }}
+  license_file: {{ pyproject.project["license-files"][0] }}
+  home: {{ pyproject.project.urls.homepage }}
+
+extra:
+  recipe-maintainers:
+    - esther-poniatowski

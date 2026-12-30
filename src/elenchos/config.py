@@ -61,9 +61,11 @@ from typing import Any, Mapping
 
 from hodegos import Discovery, DiscoveryError, Tool, discover
 
-from .errors import ConfigurationError, ProfileError
-from .identity import RULE_PATTERN, TOOL_PATTERN, check_resource
-from .sarif import LEVELS
+from elenchos_profile import ProfileError
+from elenchos_profile._identity import RULE_PATTERN, TOOL_PATTERN, check_resource
+from elenchos_profile._sarif import LEVELS
+
+from .errors import ConfigurationError
 
 CONFIGURATION_SCHEMA = "elenchos:configuration@4"
 """Value of the key `_schema` of the current configuration format.
