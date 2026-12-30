@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - `elenchos validate` reports each property excluded by `unevaluatedProperties: false` at its own pointer. The command reported the whole object once.
 - **Breaking.** `elenchos validate` rejects a text that breaks `format: date`, such as `2026-13-45`. The command read every `format` as an annotation. The other formats remain annotations ([record validation](docs/validation.md#^formats)). The function `elenchos.profile.keyed_validation` takes the formats to check as its argument `formats`.
 - The Python distribution `elenchos-profile`, in `packages/profile-python`, whose module `elenchos_profile` holds the interface of the findings profile. A producer installs it without the gate, since it requires only jsonschema, referencing and attrs. The distribution carries its own version, and `elenchos` requires it at the exact version of the same commit. A CI job runs its tests with the distribution installed alone ([decision on the profile](docs/adr/findings-profile.md#^publication)).
+- The findings profile states the canonical form of a log ([profile, section 7](docs/profile.md#7-canonical-form)). The writers of Elenchos write that form: one invocation in every run, unencoded path characters in the URI of a file, and one byte form. The validator still accepts every conforming form. The canonical vectors and the URI vectors fix the form. The unverified and open points are now numbered 8.
 
 ### Fixed
 

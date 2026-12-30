@@ -1,0 +1,62 @@
+[
+  {
+    "case": "unreserved",
+    "description": "unreserved characters stay as they are",
+    "path": "docs/a-b_c.d~e.md",
+    "uri": "docs/a-b_c.d~e.md"
+  },
+  {
+    "case": "space",
+    "description": "a space is encoded",
+    "path": "docs/two words.md",
+    "uri": "docs/two%20words.md"
+  },
+  {
+    "case": "sub-delimiters",
+    "description": "the sub-delimiters and `@` stay as they are",
+    "path": "docs/a!$&'()*+,;=@b.md",
+    "uri": "docs/a!$&'()*+,;=@b.md"
+  },
+  {
+    "case": "colon-first-segment",
+    "description": "a colon in the first segment is encoded, since it would read as a scheme",
+    "path": "a:b/c.md",
+    "uri": "a%3Ab/c.md"
+  },
+  {
+    "case": "colon-later-segment",
+    "description": "a colon in a later segment is encoded too, so one rule holds for every segment",
+    "path": "docs/a:b.md",
+    "uri": "docs/a%3Ab.md"
+  },
+  {
+    "case": "percent-hash-question",
+    "description": "`%`, `#` and `?` are encoded",
+    "path": "docs/100%#1?.md",
+    "uri": "docs/100%25%231%3F.md"
+  },
+  {
+    "case": "non-ascii",
+    "description": "a non-ASCII character is encoded as its UTF-8 octets, with uppercase digits",
+    "path": "docs/\u00e9t\u00e9.md",
+    "uri": "docs/%C3%A9t%C3%A9.md"
+  },
+  {
+    "case": "decomposed",
+    "description": "a decomposed character keeps its code points: the combining mark is encoded on its own",
+    "path": "docs/e\u0301.md",
+    "uri": "docs/e%CC%81.md"
+  },
+  {
+    "case": "folder",
+    "description": "the final `/` of a folder stays",
+    "path": "docs/guides/",
+    "uri": "docs/guides/"
+  },
+  {
+    "case": "brackets",
+    "description": "the brackets, delimiters outside a path segment, are encoded",
+    "path": "docs/[a].md",
+    "uri": "docs/%5Ba%5D.md"
+  }
+]

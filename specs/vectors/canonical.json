@@ -1,0 +1,257 @@
+[
+  {
+    "case": "complete-run",
+    "description": "a complete run with two results: one invocation without notification, non-ASCII characters written as themselves, and URIs in the canonical form",
+    "log": {
+      "version": "2.1.0",
+      "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+      "runs": [
+        {
+          "tool": {
+            "driver": {
+              "name": "lab",
+              "version": "0.0.0",
+              "isComprehensive": true,
+              "rules": [
+                {
+                  "id": "example/broken",
+                  "shortDescription": {
+                    "text": "the rule example/broken"
+                  },
+                  "defaultConfiguration": {
+                    "level": "error"
+                  }
+                },
+                {
+                  "id": "example/stale",
+                  "shortDescription": {
+                    "text": "the rule example/stale"
+                  },
+                  "defaultConfiguration": {
+                    "level": "warning"
+                  }
+                }
+              ]
+            }
+          },
+          "invocations": [
+            {
+              "executionSuccessful": true
+            }
+          ],
+          "columnKind": "unicodeCodePoints",
+          "results": [
+            {
+              "ruleId": "example/broken",
+              "level": "error",
+              "message": {
+                "text": "the link to b.md is broken"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "docs/%C3%A9t%C3%A9%20a.md",
+                      "uriBaseId": "SRCROOT"
+                    },
+                    "region": {
+                      "startLine": 12,
+                      "startColumn": 3
+                    }
+                  },
+                  "logicalLocations": [
+                    {
+                      "name": "path:docs/\u00e9t\u00e9 a.md#link:b.md"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "ruleId": "example/stale",
+              "level": "warning",
+              "message": {
+                "text": "the entry \u201cold\u201d is stale"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "docs/notes%231.md",
+                      "uriBaseId": "SRCROOT"
+                    }
+                  },
+                  "logicalLocations": [
+                    {
+                      "name": "path:docs/notes%231.md"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "text": "{\n  \"version\": \"2.1.0\",\n  \"$schema\": \"https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"lab\",\n          \"version\": \"0.0.0\",\n          \"isComprehensive\": true,\n          \"rules\": [\n            {\n              \"id\": \"example/broken\",\n              \"shortDescription\": {\n                \"text\": \"the rule example/broken\"\n              },\n              \"defaultConfiguration\": {\n                \"level\": \"error\"\n              }\n            },\n            {\n              \"id\": \"example/stale\",\n              \"shortDescription\": {\n                \"text\": \"the rule example/stale\"\n              },\n              \"defaultConfiguration\": {\n                \"level\": \"warning\"\n              }\n            }\n          ]\n        }\n      },\n      \"invocations\": [\n        {\n          \"executionSuccessful\": true\n        }\n      ],\n      \"columnKind\": \"unicodeCodePoints\",\n      \"results\": [\n        {\n          \"ruleId\": \"example/broken\",\n          \"level\": \"error\",\n          \"message\": {\n            \"text\": \"the link to b.md is broken\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"docs/%C3%A9t%C3%A9%20a.md\",\n                  \"uriBaseId\": \"SRCROOT\"\n                },\n                \"region\": {\n                  \"startLine\": 12,\n                  \"startColumn\": 3\n                }\n              },\n              \"logicalLocations\": [\n                {\n                  \"name\": \"path:docs/\u00e9t\u00e9 a.md#link:b.md\"\n                }\n              ]\n            }\n          ]\n        },\n        {\n          \"ruleId\": \"example/stale\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"the entry \u201cold\u201d is stale\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"docs/notes%231.md\",\n                  \"uriBaseId\": \"SRCROOT\"\n                }\n              },\n              \"logicalLocations\": [\n                {\n                  \"name\": \"path:docs/notes%231.md\"\n                }\n              ]\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}\n"
+  },
+  {
+    "case": "complete-run-without-results",
+    "description": "a complete run without results still holds its invocation, and writes empty arrays as []",
+    "log": {
+      "version": "2.1.0",
+      "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+      "runs": [
+        {
+          "tool": {
+            "driver": {
+              "name": "lab",
+              "version": "0.0.0",
+              "isComprehensive": true,
+              "rules": [
+                {
+                  "id": "example/broken",
+                  "shortDescription": {
+                    "text": "the rule example/broken"
+                  },
+                  "defaultConfiguration": {
+                    "level": "error"
+                  }
+                }
+              ]
+            }
+          },
+          "invocations": [
+            {
+              "executionSuccessful": true
+            }
+          ],
+          "results": []
+        }
+      ]
+    },
+    "text": "{\n  \"version\": \"2.1.0\",\n  \"$schema\": \"https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"lab\",\n          \"version\": \"0.0.0\",\n          \"isComprehensive\": true,\n          \"rules\": [\n            {\n              \"id\": \"example/broken\",\n              \"shortDescription\": {\n                \"text\": \"the rule example/broken\"\n              },\n              \"defaultConfiguration\": {\n                \"level\": \"error\"\n              }\n            }\n          ]\n        }\n      },\n      \"invocations\": [\n        {\n          \"executionSuccessful\": true\n        }\n      ],\n      \"results\": []\n    }\n  ]\n}\n"
+  },
+  {
+    "case": "partial-run",
+    "description": "an incomplete run whose analysis began: one notification of level error per reason, and the results found before the stop",
+    "log": {
+      "version": "2.1.0",
+      "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+      "runs": [
+        {
+          "tool": {
+            "driver": {
+              "name": "lab",
+              "version": "0.0.0",
+              "isComprehensive": true,
+              "rules": [
+                {
+                  "id": "example/broken",
+                  "shortDescription": {
+                    "text": "the rule example/broken"
+                  },
+                  "defaultConfiguration": {
+                    "level": "error"
+                  }
+                }
+              ]
+            }
+          },
+          "invocations": [
+            {
+              "executionSuccessful": false,
+              "toolExecutionNotifications": [
+                {
+                  "level": "error",
+                  "message": {
+                    "text": "the run stopped at the first drift"
+                  }
+                },
+                {
+                  "level": "error",
+                  "message": {
+                    "text": "the folder docs/old/ was not read"
+                  }
+                }
+              ]
+            }
+          ],
+          "columnKind": "unicodeCodePoints",
+          "results": [
+            {
+              "ruleId": "example/broken",
+              "level": "error",
+              "message": {
+                "text": "the link to c.md is broken"
+              },
+              "locations": [
+                {
+                  "physicalLocation": {
+                    "artifactLocation": {
+                      "uri": "docs/a.md",
+                      "uriBaseId": "SRCROOT"
+                    },
+                    "region": {
+                      "startLine": 2
+                    }
+                  },
+                  "logicalLocations": [
+                    {
+                      "name": "path:docs/a.md#link:c.md"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "text": "{\n  \"version\": \"2.1.0\",\n  \"$schema\": \"https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"lab\",\n          \"version\": \"0.0.0\",\n          \"isComprehensive\": true,\n          \"rules\": [\n            {\n              \"id\": \"example/broken\",\n              \"shortDescription\": {\n                \"text\": \"the rule example/broken\"\n              },\n              \"defaultConfiguration\": {\n                \"level\": \"error\"\n              }\n            }\n          ]\n        }\n      },\n      \"invocations\": [\n        {\n          \"executionSuccessful\": false,\n          \"toolExecutionNotifications\": [\n            {\n              \"level\": \"error\",\n              \"message\": {\n                \"text\": \"the run stopped at the first drift\"\n              }\n            },\n            {\n              \"level\": \"error\",\n              \"message\": {\n                \"text\": \"the folder docs/old/ was not read\"\n              }\n            }\n          ]\n        }\n      ],\n      \"columnKind\": \"unicodeCodePoints\",\n      \"results\": [\n        {\n          \"ruleId\": \"example/broken\",\n          \"level\": \"error\",\n          \"message\": {\n            \"text\": \"the link to c.md is broken\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"docs/a.md\",\n                  \"uriBaseId\": \"SRCROOT\"\n                },\n                \"region\": {\n                  \"startLine\": 2\n                }\n              },\n              \"logicalLocations\": [\n                {\n                  \"name\": \"path:docs/a.md#link:c.md\"\n                }\n              ]\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}\n"
+  },
+  {
+    "case": "failed-run",
+    "description": "a failed run whose analysis never began omits results, and holds one notification per reason",
+    "log": {
+      "version": "2.1.0",
+      "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+      "runs": [
+        {
+          "tool": {
+            "driver": {
+              "name": "lab",
+              "version": "0.0.0",
+              "isComprehensive": true,
+              "rules": [
+                {
+                  "id": "example/broken",
+                  "shortDescription": {
+                    "text": "the rule example/broken"
+                  },
+                  "defaultConfiguration": {
+                    "level": "error"
+                  }
+                }
+              ]
+            }
+          },
+          "invocations": [
+            {
+              "executionSuccessful": false,
+              "toolExecutionNotifications": [
+                {
+                  "level": "error",
+                  "message": {
+                    "text": "the configuration could not be read"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "text": "{\n  \"version\": \"2.1.0\",\n  \"$schema\": \"https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"lab\",\n          \"version\": \"0.0.0\",\n          \"isComprehensive\": true,\n          \"rules\": [\n            {\n              \"id\": \"example/broken\",\n              \"shortDescription\": {\n                \"text\": \"the rule example/broken\"\n              },\n              \"defaultConfiguration\": {\n                \"level\": \"error\"\n              }\n            }\n          ]\n        }\n      },\n      \"invocations\": [\n        {\n          \"executionSuccessful\": false,\n          \"toolExecutionNotifications\": [\n            {\n              \"level\": \"error\",\n              \"message\": {\n                \"text\": \"the configuration could not be read\"\n              }\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}\n"
+  }
+]
