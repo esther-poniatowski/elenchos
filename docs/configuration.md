@@ -34,10 +34,10 @@ A file named by `--config` and absent is an error. A path given on the command l
 
 ## 1. Configuration
 
-The configuration is a TOML file, published as the JSON Schema [configuration.v3.schema.json](../src/elenchos/schemas/configuration.v3.schema.json). The commands of the example are illustrative: they assume producers that write the profile.
+The configuration is a TOML file, published as the JSON Schema [configuration.v4.schema.json](../src/elenchos/schemas/configuration.v4.schema.json). Format 4 adds two keys to format 3: `checks.<name>.logs`, the folder of logs of a check, and `policy.resources`, the levels that block for a resource. The gate still reads a file of format 3, published as [configuration.v3.schema.json](../src/elenchos/schemas/configuration.v3.schema.json), and reads each of its keys as before. When a file of format 3 holds a key of format 4, the gate stops with status 2. Its message names the value of `_schema` to write. The commands of the example are illustrative: they assume producers that write the profile.
 
 ```toml
-_schema = "elenchos:configuration@3"
+_schema = "elenchos:configuration@4"
 suppressions = "specs/suppressions.json"
 
 [policy]
@@ -45,6 +45,9 @@ block = ["error"]
 
 [policy.rules]
 "lab|example/undeclared-term" = []
+
+[policy.resources]
+"path:modules/legacy/" = []
 
 [renames.rules]
 "lab|links/broken" = "lab-other|references/broken"
@@ -57,18 +60,24 @@ scope = "paths"
 command = ["python", "scripts/check_terms.py", "--format", "sarif", "--output", "{log}"]
 exit_codes = [0, 1]
 block = ["error", "warning"]
+
+[checks.modules]
+command = ["run-modules", "--output", "{logs}/_run.sarif"]
+logs = "build/elenchos/modules"
 ```
 
 | Key | Status | Content |
 | --- | --- | --- |
-| `_schema` | required | `elenchos:configuration@3`, the first key of the file. Earlier formats are no longer read: they held a key `root`, and resolved the paths of the file against their folder. A file that still carries the former key `version` stops with status 2, and the message names the value to write |
+| `_schema` | required | `elenchos:configuration@4`, the first key of the file. The gate still reads `elenchos:configuration@3`; format 3 admits no key of format 4. Formats 1 and 2 held a key `root` and resolved the paths of the file against their folder; the gate no longer reads them. A file that still carries the former key `version` stops with status 2, and the message names the value to write |
 | `output` | optional | the path where the merged log is written; `build/elenchos/gate.sarif` when absent |
 | `suppressions` | optional | the path of the suppressions file, under the root; absent when the consumer tolerates no finding. A declared file must exist |
 | `policy.block` | required | the levels that block by default, among `error`, `warning` and `note` |
 | `policy.rules` | optional | the levels that block for one rule, keyed by `tool|ruleId` |
+| `policy.resources` | optional, format 4 | the levels that block for the results of a resource, keyed by a `path:` resource, such as `"path:modules/legacy/"`. A key that ends with `/` also covers its folder and every resource below it |
 | `checks.<name>` | at least one | one check, named by `[a-z][a-z0-9-]*`; the checks run in the order of the file |
-| `checks.<name>.command` | required | the argument vector of the command that writes one SARIF log; it runs without a shell, in the root. The placeholder `{log}` names the log of the check |
-| `checks.<name>.log` | optional | the path of the log written by the command, `build/elenchos/<name>.sarif` when absent; unique among the checks, and distinct from `output` |
+| `checks.<name>.command` | required | the argument vector of the command that writes the SARIF logs of the check; it runs without a shell, in the root. The placeholder `{log}` names the log of the check, and `{logs}` names its folder of logs |
+| `checks.<name>.log` | optional | the path of the log written by the command; by default `build/elenchos/<name>.sarif`, unless the check declares `logs`. Unique among the checks, and distinct from `output` |
+| `checks.<name>.logs` | optional, format 4 | the path of a folder of logs, in place of `log`: the logs are the files `*.sarif` directly inside it. Unique among the checks. The other logs and `output` lie outside the folder or in its subfolders |
 | `checks.<name>.exit_codes` | optional | the exit statuses meaning that the command ran to completion; `[0, 1]` when absent |
 | `checks.<name>.block` | optional | the levels that block for the results of this check, in place of `policy.block` |
 | `checks.<name>.scope` | optional | `paths` when the command accepts paths appended to its argument vector, so that a scoped run checks only those paths; `root`, the default, when it always checks the whole root |
@@ -79,11 +88,23 @@ block = ["error", "warning"]
 
 **Logs.** A command must write its log where the gate reads it. Before running a command, the gate replaces the text `{log}`, in each argument, by the absolute path of the log of the check: the declared `log`, or `build/elenchos/<name>.sarif` below the root. The text may form a whole argument, `"{log}"`, or a part of one, `"--output={log}"`. The paths of a scoped run are appended after this replacement, unchanged. A command that holds no placeholder runs as written, so it names its log itself: by repeating the declared `log`, as a configuration written before the placeholder does, or by writing at the default place. A check that declares no `log` and holds no placeholder is therefore accepted: when its command writes no log at the default place, the check fails with `check/missing-log`, and the message names the default place and the placeholder. The defaults obey the rule of unique logs: a check named `gate` without `log` coincides with the default output, and is rejected unless `output` or its `log` is declared.
 
+**Folder of logs.** A check of format 4 may declare `logs`, a folder, in place of `log`. The folder serves a command that writes one log per checked unit, such as one log per module of a repository. The gate handles the folder in four steps:
+
+1. before the command runs, the gate deletes the files `*.sarif` directly inside the folder, and keeps the other files and the subfolders;
+2. the gate replaces the text `{logs}`, in each argument, by the absolute path of the folder, so `"{logs}/_run.sarif"` names one log inside it;
+3. after the command, the gate reads and validates each file `*.sarif` directly inside the folder, in the order of the names;
+4. the runs of each valid log enter the merged log, and each invalid log yields its own result of rule `check/invalid-log`. A folder that holds no log yields `check/missing-log`.
+
+The gate deletes and reads these files. Therefore, the other logs and `output` lie outside the folder or in its subfolders, and each folder belongs to one check. A check that declares `logs` names its folder by `{logs}`, and its command holds no `{log}`. In format 4, `{logs}` appears only in the command of a check that declares `logs`.
+
 **Severity policy.** A result of a producer carries the default level written by its producer, and the gate does not rewrite it ([profile, section 4.2](profile.md#42-level)). The levels that block for a result are taken from the most specific declaration:
 
 1. the entry of `policy.rules` for the tool and the `ruleId` of the result;
-2. the `block` of the check whose log holds the result;
-3. `policy.block`.
+2. the longest key of `policy.resources` that matches the resource of the result;
+3. the `block` of the check whose log holds the result;
+4. `policy.block`.
+
+A key of `policy.resources` matches the resource equal to it. When a key ends with `/`, it also matches its folder written without the final `/`, and every resource below the folder: `"path:modules/legacy/"` matches `path:modules/legacy` and `path:modules/legacy/a.md`, but not `path:modules/legacy-old/a.md`. A key is a `path:` resource, and an `id:` resource matches no key. When a consumer migrates several units to a check, it declares an empty list for each unit still in migration. The findings of these units are reported without blocking, and the findings of every other unit block.
 
 **Renames.** Before matching, the gate rewrites each stored suppression through the two maps of `renames`, as the [profile, section 5.5](profile.md#55-renames) states:
 
@@ -93,7 +114,7 @@ block = ["error", "warning"]
 
 No value of a map may be a key of the same map. Therefore, a chain of renames is declared by its first and last forms. When two entries take one identity after the rewrite, the gate rejects the suppressions file. A suppression matched after a rename records, in the property `elenchos/renamed-from`, the identity written in the file. The command `elenchos update` then writes the entry under its new identity.
 
-An empty list declares that no level blocks. A key of `policy.rules` holds the tool, since a `ruleId` is scoped to its tool ([profile, section 4.1](profile.md#41-ruleid)). The results of the gate itself belong to no check, so only steps 1 and 3 apply to them.
+An empty list declares that no level blocks. A key of `policy.rules` holds the tool, since a `ruleId` is scoped to its tool ([profile, section 4.1](profile.md#41-ruleid)). The results of the gate itself belong to no check, so only steps 1 and 4 apply to them. Therefore, a key of `policy.resources` never relaxes a failed check, even when the key covers the configuration file.
 
 ## 2. Suppressions file
 
@@ -129,7 +150,7 @@ Each matched entry becomes the SARIF suppression `{"kind": "external", "status":
 `elenchos check` proceeds in six steps:
 
 1. read and validate the configuration and the suppressions file, and apply the rename maps to the suppressions;
-2. for each check, delete its log, run its command, and read the log that the command wrote. A log left by an earlier run is therefore never read;
+2. for each check, delete its logs, run its command, and read the logs written by the command. A log left by an earlier run is therefore never read;
 3. validate each log against the profile ([profile, section 5.6](profile.md#56-rejected-input)). A log that the rejected vectors describe is rejected;
 4. merge the runs of the valid logs into one log, one run per producer run with its `tool` object unaltered, incomplete runs included. Build the identity of every result, numbering identical occurrences across every run of one tool;
 5. apply the suppressions, then add the run of the gate, of driver `elenchos`, holding one result for each failed or incomplete check and for each stale suppression;
@@ -140,10 +161,10 @@ A check **fails** in three cases, each reported as a result of the gate, located
 | Rule | Case |
 | --- | --- |
 | `check/failed` | the earlier log cannot be deleted, or the command cannot start or exits with a status outside `exit_codes` |
-| `check/missing-log` | the command exits with a declared status, but writes no log |
-| `check/invalid-log` | the log is not JSON, or breaks the profile |
+| `check/missing-log` | the command exits with a declared status, but writes no log at `log`, or in the folder `logs` |
+| `check/invalid-log` | a log is not JSON, or breaks the profile |
 
-The runs of a failed check do not enter the merged log, since its log is absent, left by a crashed command, or unreadable.
+The runs of a failed check do not enter the merged log, since its log is absent, left by a crashed command, or unreadable. In a folder of logs, the gate reads each log on its own. An invalid log yields one result of `check/invalid-log`, whose discriminator is the path of the log. The runs of the valid logs enter the merged log.
 
 **Scoped runs.** Two forms scope a run:
 

@@ -1,20 +1,20 @@
 """
 Runner of the gate: run the declared checks, merge their logs, apply suppressions and judge.
 
-The runner executes each check of a configuration, reads the SARIF log that the check writes, and
-validates it against the findings profile. It merges the valid runs into one log, builds the
-identity of every result, applies the suppressions of the consumer, and adds one run of its own,
-of driver `elenchos`, holding a result for each check that failed, for each check whose log holds
-an incomplete run, and for each stale suppression.
+The runner executes each check of a configuration, reads the SARIF log that the check writes, or
+each log of its folder of logs, and validates it against the findings profile. It merges the valid
+runs into one log, builds the identity of every result, applies the suppressions of the consumer,
+and adds one run of its own, of driver `elenchos`, holding a result for each failure of a check,
+for each check whose logs hold an incomplete run, and for each stale suppression.
 A result blocks when it is unsuppressed and its level is blocking under the policy of the consumer.
 The behaviour is specified in `docs/configuration.md`.
 
 Classes
 -------
 Failure
-    The reason for which one check yields no valid log, or an incomplete one.
+    The reason for which one check, or one of its logs, yields no valid log, or an incomplete one.
 CheckOutcome
-    The valid runs of one check, or its failure.
+    The valid runs of one check, and its failures.
 Finding
     The verdict on one result of the merged log.
 Report
@@ -23,7 +23,7 @@ Report
 Functions
 ---------
 run_check(check, root, scope) -> CheckOutcome
-    Run one check, on the paths of a scoped run when it accepts paths, and read its log.
+    Run one check, on the paths of a scoped run when it accepts paths, and read its logs.
 changed_paths(root) -> list[str]
     List the files changed since the last commit, and the untracked files, under a root.
 judge(configuration, outcomes, suppressions) -> Report
@@ -40,7 +40,7 @@ from typing import Any, Mapping, Sequence
 from urllib.parse import quote
 
 from . import __version__
-from .config import Check, Configuration, Policy
+from .config import LOG_SUFFIX, Check, Configuration, Policy
 from .errors import ProfileError
 from .identity import Identity
 from .sarif import (
@@ -67,10 +67,11 @@ CHECK_FAILED = "check/failed"
 or exited with an undeclared status."""
 
 CHECK_MISSING_LOG = "check/missing-log"
-"""Rule of the gate: the command of a check ran to completion, but wrote no log."""
+"""Rule of the gate: the command of a check ran to completion, but wrote no log, or no log in its
+folder of logs."""
 
 CHECK_INVALID_LOG = "check/invalid-log"
-"""Rule of the gate: the log of a check is not JSON, or breaks the findings profile."""
+"""Rule of the gate: a log of a check is not JSON, or breaks the findings profile."""
 
 CHECK_INCOMPLETE = "check/incomplete"
 """Rule of the gate: the valid log of a check holds a run declaring that its analysis is partial or
@@ -85,7 +86,7 @@ GATE_RULES = {
         "exited with an undeclared status."
     ),
     CHECK_MISSING_LOG: "The command of a check ran to completion, but wrote no log.",
-    CHECK_INVALID_LOG: "The log of a check is not JSON, or breaks the findings profile.",
+    CHECK_INVALID_LOG: "A log of a check is not JSON, or breaks the findings profile.",
     CHECK_INCOMPLETE: (
         "The log of a check holds a run declaring that its analysis is partial or failed, so its "
         "results may be incomplete."
@@ -101,7 +102,8 @@ GATE_LEVEL = "error"
 @dataclass(frozen=True)
 class Failure:
     """
-    The reason for which one check yields no valid log, or a valid log holding an incomplete run.
+    The reason for which one check, or one of its logs, yields no valid log, or a valid log
+    holding an incomplete run.
 
     Attributes
     ----------
@@ -109,25 +111,33 @@ class Failure:
         Rule of the gate that the failure breaks.
     message : str
         Explanation of the failure.
+    log : str, default ""
+        Path of the one log of a folder of logs that the failure concerns, relative to the root
+        when it lies under it; empty when the failure concerns the whole check. The result of the
+        gate takes it as its discriminator, so that two invalid logs of one check yield two
+        identities.
     """
 
     rule_id: str
     message: str
+    log: str = ""
 
 
 @dataclass(frozen=True)
 class CheckOutcome:
     """
-    The valid runs of one check, or its failure.
+    The valid runs of one check, and its failures.
 
     Attributes
     ----------
     check : Check
         The declared check.
     runs : tuple[JsonObject, ...]
-        Runs of the log of the check, empty when the check failed or was skipped.
-    failure : Failure | None
-        Reason for which the check yields no valid log, or None.
+        Runs of the valid logs of the check, empty when the check failed or was skipped.
+    failures : tuple[Failure, ...], default ()
+        Reasons for which the check, or one of its logs, yields no valid log. A check that reads
+        one log has at most one failure, and then no run; a check that reads a folder of logs has
+        one failure per invalid log, and keeps the runs of its valid logs.
     scope : frozenset[str] | None, default None
         Repository-relative paths that the check received in a scoped run, or None when it
         checked the whole root.
@@ -137,7 +147,7 @@ class CheckOutcome:
 
     check: Check
     runs: tuple[JsonObject, ...] = ()
-    failure: Failure | None = None
+    failures: tuple[Failure, ...] = ()
     scope: frozenset[str] | None = None
     skipped: bool = False
 
@@ -255,18 +265,65 @@ def changed_paths(root: Path) -> list[str]:
     return sorted(path for path in found if (root / path).is_file())
 
 
-# Each return is one outcome of a check that the gate configuration lists.
-# pylint: disable-next=too-many-return-statements
+def _logs(check: Check, written: bool) -> list[Path]:
+    """
+    Return the logs of a check: its log, or the files `*.sarif` directly inside its folder of
+    logs, sorted by name.
+
+    Before the run (`written` false), the declared log is returned whether or not it exists, so
+    that a folder at its place fails to be deleted; after the run, only a file is returned.
+    """
+    if check.logs is None:
+        return [check.place] if not written or check.place.is_file() else []
+    if not check.logs.is_dir():
+        return []
+    return sorted(
+        path for path in check.logs.iterdir() if path.suffix == LOG_SUFFIX and path.is_file()
+    )
+
+
+def _read_logs(
+    logs: Sequence[Path], root: Path, in_folder: bool
+) -> tuple[tuple[JsonObject, ...], tuple[Failure, ...]]:
+    """Return the runs of the valid logs, and one failure naming each invalid log."""
+    runs: list[JsonObject] = []
+    failures: list[Failure] = []
+    for path in logs:
+        try:
+            log = json.loads(path.read_text(encoding="utf-8"))
+            check_log(log)
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError, ProfileError) as error:
+            shown = _display(path, root)
+            message = f"log {shown} is invalid: {error}"
+            failures.append(Failure(CHECK_INVALID_LOG, message, shown if in_folder else ""))
+        else:
+            runs.extend(log["runs"])
+    return tuple(runs), tuple(failures)
+
+
+def _missing_log(check: Check, root: Path) -> str:
+    """Return the message of a check that wrote no log, naming the place and, when the command
+    does not name it, the placeholder."""
+    where = "at" if check.logs is None else "in"
+    message = f"command wrote no log {where} {_display(check.place, root)}"
+    if not check.names_log:
+        message += f"; pass that path to the command with the placeholder `{check.placeholder}`"
+    return message
+
+
 def run_check(check: Check, root: Path, scope: Sequence[str] | None = None) -> CheckOutcome:
     """
-    Run one check, on the paths of a scoped run when it accepts paths, and read its log.
+    Run one check, on the paths of a scoped run when it accepts paths, and read its logs.
 
-    The log of the check is deleted before the command runs, so that a log left by an earlier run
-    is never read. The command runs without a shell, in the root of the consumer, with each
-    placeholder `{log}` of its arguments replaced by the absolute path of the log; the paths of a
-    scoped run are appended unchanged.
+    The logs of the check are deleted before the command runs, so that a log left by an earlier
+    run is never read: the declared log, or the files `*.sarif` directly inside the folder of logs.
+    The command runs without a shell, in the root of the consumer, with each placeholder of its
+    arguments, `{log}` or `{logs}`, replaced by the absolute path of the log or of the folder; the
+    paths of a scoped run are appended unchanged.
     In a scoped run, a check of scope `paths` receives the paths appended to its command, and is
     skipped when the run holds no path; a check of scope `root` checks the whole root.
+    Each log of a folder is read and validated on its own: an invalid log yields its own failure,
+    and the valid logs keep their runs.
 
     Parameters
     ----------
@@ -280,41 +337,39 @@ def run_check(check: Check, root: Path, scope: Sequence[str] | None = None) -> C
     Returns
     -------
     CheckOutcome
-        The runs of the log when the command exits with a declared status and writes a log that
-        satisfies the profile; otherwise the failure, and no run.
+        The runs of the valid logs when the command exits with a declared status; the failure of
+        each invalid log; or the failure of the check, and no run, when an earlier log cannot be
+        deleted, the command cannot start, exits with an undeclared status, or writes no log.
     """
     scoped = scope is not None and check.scope == "paths"
     if scoped and not scope:
         return CheckOutcome(check, skipped=True)
     arguments = [*check.arguments, *(scope or [])] if scoped else list(check.arguments)
     paths = frozenset(scope or []) if scoped else None
-    try:
-        check.log.unlink(missing_ok=True)
-    except OSError as error:
-        message = f"earlier log {_display(check.log, root)} cannot be deleted: {error}"
-        return CheckOutcome(check, failure=Failure(CHECK_FAILED, message), scope=paths)
+
+    def failed(rule_id: str, message: str) -> CheckOutcome:
+        """Return the outcome of a check that yields no log, with its one failure."""
+        return CheckOutcome(check, failures=(Failure(rule_id, message),), scope=paths)
+
+    for earlier in _logs(check, written=False):
+        try:
+            earlier.unlink(missing_ok=True)
+        except OSError as error:
+            return failed(
+                CHECK_FAILED, f"earlier log {_display(earlier, root)} cannot be deleted: {error}"
+            )
     try:
         completed = subprocess.run(arguments, cwd=root, capture_output=True, text=True, check=False)
     except OSError as error:
-        return CheckOutcome(
-            check, failure=Failure(CHECK_FAILED, f"command cannot start: {error}"), scope=paths
-        )
+        return failed(CHECK_FAILED, f"command cannot start: {error}")
     if completed.returncode not in check.exit_codes:
         tail = _last_line(completed.stderr, completed.stdout)
-        message = f"command exited with status {completed.returncode}: {tail}"
-        return CheckOutcome(check, failure=Failure(CHECK_FAILED, message), scope=paths)
-    if not check.log.is_file():
-        message = f"command wrote no log at {_display(check.log, root)}"
-        if not check.names_log:
-            message += "; pass that path to the command with the placeholder `{log}`"
-        return CheckOutcome(check, failure=Failure(CHECK_MISSING_LOG, message), scope=paths)
-    try:
-        log = json.loads(check.log.read_text(encoding="utf-8"))
-        check_log(log)
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError, ProfileError) as error:
-        message = f"log {_display(check.log, root)} is invalid: {error}"
-        return CheckOutcome(check, failure=Failure(CHECK_INVALID_LOG, message), scope=paths)
-    return CheckOutcome(check, runs=tuple(log["runs"]), scope=paths)
+        return failed(CHECK_FAILED, f"command exited with status {completed.returncode}: {tail}")
+    written = _logs(check, written=True)
+    if not written:
+        return failed(CHECK_MISSING_LOG, _missing_log(check, root))
+    runs, failures = _read_logs(written, root, check.logs is not None)
+    return CheckOutcome(check, runs, failures, paths)
 
 
 def _gate_result(identity: Identity, message: str, uri: str) -> JsonObject:
@@ -448,7 +503,7 @@ def _stale(
     Every other unmatched entry is stale.
     """
     facts = _run_facts(outcomes)
-    all_ran = all(outcome.failure is None and not outcome.skipped for outcome in outcomes)
+    all_ran = all(not outcome.failures and not outcome.skipped for outcome in outcomes)
     stale: list[str] = []
     unverified: list[str] = []
     for text in suppressions:
@@ -472,13 +527,16 @@ def _verdict(
     Write the `suppressions` array of one result, and decide whether the result blocks.
 
     The result blocks when no suppression matches it and its level is blocking under the policy,
-    for the rule of the result and the check whose log holds it.
+    for the rule of the result, its resource and the check whose log holds it. A result of the
+    gate, held by no check, is judged by the rule and the default only.
     """
     result["suppressions"] = [] if suppression is None else [suppression.sarif()]
-    levels = policy.blocking_levels(tool, result["ruleId"], check)
+    identity = result["fingerprints"][FINGERPRINT_KEY]
+    resource = None if check is None else Identity.parse(identity).resource
+    levels = policy.blocking_levels(tool, result["ruleId"], check, resource)
     return Finding(
         None if check is None else check.name,
-        result["fingerprints"][FINGERPRINT_KEY],
+        identity,
         result["level"],
         result["message"]["text"],
         suppression is not None,
@@ -488,7 +546,7 @@ def _verdict(
 
 def _incompleteness(outcome: CheckOutcome) -> Failure | None:
     """
-    Return the incompleteness of the valid log of a check, or None when every run is complete.
+    Return the incompleteness of the valid logs of a check, or None when every run is complete.
 
     The message names the tool of each incomplete run, followed by the messages of its
     notifications of level `error`.
@@ -506,23 +564,26 @@ def _gate_results(
     configuration: Configuration, outcomes: Sequence[CheckOutcome], stale: Sequence[str]
 ) -> list[JsonObject]:
     """
-    Build the results of the gate: one per failed or incomplete check, then one per stale
-    suppression.
+    Build the results of the gate: one per failure of a check, one per incomplete check, then one
+    per stale suppression.
 
     A failed or incomplete check is located at its declaration, the pointer `/checks/<name>` of
-    the configuration file. A stale suppression is located at the suppressions file, with its
-    identity as discriminator.
+    the configuration file; the failure of one log of a folder of logs takes the path of the log
+    as discriminator. A stale suppression is located at the suppressions file, with its identity
+    as discriminator.
     """
     results: list[JsonObject] = []
     config_uri = configuration.relative(configuration.path)
     for outcome in outcomes:
-        failure = outcome.failure or _incompleteness(outcome)
-        if failure is not None:
+        incompleteness = _incompleteness(outcome)
+        failures = [*outcome.failures, *([] if incompleteness is None else [incompleteness])]
+        for failure in failures:
             identity = Identity(
                 GATE_TOOL,
                 failure.rule_id,
                 f"path:{config_uri}",
                 f"/checks/{outcome.check.name}",
+                failure.log,
             )
             message = f"check {outcome.check.name}: {failure.message}"
             results.append(_gate_result(identity, message, config_uri))

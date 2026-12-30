@@ -9,17 +9,17 @@ The file lies at the root, in its subfolder `.config/`, or in its subfolder `con
 `--config` names another. The root is given by `--root`, by the environment variable
 `ELENCHOS_ROOT`, or found as the nearest folder, from the current one upwards, that holds the file
 at one of its places; every path written in the file resolves against it. The format is published
-as the JSON Schema `src/elenchos/schemas/configuration.v3.schema.json`, and specified in
-`docs/configuration.md`.
+as the JSON Schema `src/elenchos/schemas/configuration.v4.schema.json`, and specified in
+`docs/configuration.md`; a file of format 3 is still read.
 
 Classes
 -------
 Check
-    One declared check: the command that writes one SARIF log, and where the log is read.
+    One declared check: the command that writes its SARIF logs, and where the gate reads them.
 Renames
     The declared maps of rules and of resources, applied to stored suppressions.
 Policy
-    The levels that block, by default and for each rule.
+    The levels that block, by default, for each resource and for each rule.
 Configuration
     The validated configuration of a consumer, with every path resolved.
 
@@ -39,7 +39,7 @@ Examples
 >>> from pathlib import Path
 >>> configuration = parse_configuration(
 ...     {
-...         "_schema": "elenchos:configuration@3",
+...         "_schema": "elenchos:configuration@4",
 ...         "output": "gate.sarif",
 ...         "policy": {"block": ["error"], "rules": {"lab|links/broken": ["warning"]}},
 ...         "checks": {"links": {"command": ["check-links"], "log": "links.sarif"}},
@@ -65,13 +65,20 @@ from .errors import ConfigurationError, ProfileError
 from .identity import RULE_PATTERN, TOOL_PATTERN, check_resource
 from .sarif import LEVELS
 
-CONFIGURATION_SCHEMA = "elenchos:configuration@3"
-"""Value of the key `_schema` of the configuration format read by this release.
+CONFIGURATION_SCHEMA = "elenchos:configuration@4"
+"""Value of the key `_schema` of the current configuration format.
 
-Format 3 retires the key `root`: the root comes from the command line, and every path of the file
-resolves against it. Formats 1 and 2, whose paths resolved against the folder of the file, are no
-longer read.
+Format 4 adds the folder of logs of a check, `checks.<name>.logs`, and the levels that block for
+the results of a resource, `policy.resources`. Format 3 retires the key `root`: the root comes from
+the command line, and every path of the file resolves against it. Formats 1 and 2, whose paths
+resolved against the folder of the file, are no longer read.
 """
+
+FORMAT_3_SCHEMA = "elenchos:configuration@3"
+"""Value of the key `_schema` of format 3, still read: it holds every key but those of format 4."""
+
+READ_SCHEMAS = (FORMAT_3_SCHEMA, CONFIGURATION_SCHEMA)
+"""Values of the key `_schema` read by this release, the oldest first."""
 
 RETIRED_SCHEMA_KEY = "version"
 """Key that declared the format before `_schema`; a file that holds it gets the value to write."""
@@ -104,26 +111,41 @@ DEFAULT_OUTPUT = RESULTS_FOLDER / "gate.sarif"
 LOG_PLACEHOLDER = "{log}"
 """Text replaced, in each argument of the command of a check, by the absolute path of its log."""
 
+LOGS_PLACEHOLDER = "{logs}"
+"""Text replaced, in each argument of the command of a check that declares `logs`, by the absolute
+path of its folder of logs."""
+
+LOG_SUFFIX = ".sarif"
+"""Suffix of the files that the gate deletes and reads directly inside the folder of logs."""
+
 _TOP_KEYS = frozenset({"_schema", "output", "suppressions", "policy", "checks", "renames"})
 _POLICY_KEYS = frozenset({"block", "rules"})
 _CHECK_KEYS = frozenset({"command", "log", "exit_codes", "block", "scope"})
 _RENAMES_KEYS = frozenset({"rules", "resources"})
 
+# Keys that format 4 adds; a file of format 3 that holds one is told to declare format 4.
+_FORMAT_4_POLICY_KEYS = frozenset({"resources"})
+_FORMAT_4_CHECK_KEYS = frozenset({"logs"})
+
 
 @dataclass(frozen=True)
 class Check:
     """
-    One declared check: the command that writes one SARIF log, and where the log is read.
+    One declared check: the command that writes its SARIF logs, and where the gate reads them.
+
+    A check reads one log, at `log`, or every log directly inside one folder, `logs`; exactly one
+    of the two is set.
 
     Attributes
     ----------
     name : str
         Name of the check, unique in the configuration.
     command : tuple[str, ...]
-        Argument vector of the command as declared, which may hold the placeholder `{log}`.
-    log : Path
+        Argument vector of the command as declared, which may hold the placeholder `{log}`, or
+        `{logs}` when the check declares a folder of logs.
+    log : Path | None
         Absolute path of the SARIF log written by the command: the declared `log`, or
-        `build/elenchos/<name>.sarif` below the root.
+        `build/elenchos/<name>.sarif` below the root; None when the check declares `logs`.
     exit_codes : frozenset[int]
         Exit statuses meaning that the command ran to completion.
     block : frozenset[str] | None
@@ -132,31 +154,61 @@ class Check:
     scope : str, default "root"
         `root` when the command always checks the whole root; `paths` when it accepts paths
         appended to its argument vector, so that a scoped run checks only those paths.
+    logs : Path | None, default None
+        Absolute path of the folder whose files `*.sarif`, directly inside it, are the logs of the
+        check, or None when the check reads one log.
+
+    Raises
+    ------
+    ValueError
+        If neither or both of `log` and `logs` are set.
     """
 
     name: str
     command: tuple[str, ...]
-    log: Path
+    log: Path | None
     exit_codes: frozenset[int] = DEFAULT_EXIT_CODES
     block: frozenset[str] | None = None
     scope: str = "root"
+    logs: Path | None = None
+
+    def __post_init__(self) -> None:
+        if (self.log is None) == (self.logs is None):
+            raise ValueError(f"check {self.name}: exactly one of `log` and `logs` is set")
+
+    @property
+    def placeholder(self) -> str:
+        """Return the placeholder that names the place of the logs: `{log}` or `{logs}`."""
+        return LOG_PLACEHOLDER if self.logs is None else LOGS_PLACEHOLDER
+
+    @property
+    def place(self) -> Path:
+        """Return the place of the logs: the log, or the folder of logs."""
+        place = self.log if self.logs is None else self.logs
+        assert place is not None  # `__post_init__` sets exactly one of the two
+        return place
 
     @property
     def arguments(self) -> tuple[str, ...]:
         """
-        Return the argument vector to run: the command, with `{log}` replaced by the log.
+        Return the argument vector to run: the command, with its placeholder replaced by the place
+        of its logs.
 
         Examples
         --------
         >>> Check("links", ("check-links", "--output={log}"), Path("/r/links.sarif")).arguments
         ('check-links', '--output=/r/links.sarif')
+        >>> Check("jobs", ("run", "--output={logs}/_job.sarif"), None, logs=Path("/r/j")).arguments
+        ('run', '--output=/r/j/_job.sarif')
         """
-        return tuple(argument.replace(LOG_PLACEHOLDER, str(self.log)) for argument in self.command)
+        return tuple(
+            argument.replace(self.placeholder, str(self.place)) for argument in self.command
+        )
 
     @property
     def names_log(self) -> bool:
-        """Whether an argument of the command holds the placeholder `{log}`."""
-        return any(LOG_PLACEHOLDER in argument for argument in self.command)
+        """Whether an argument of the command holds the placeholder of the place of its logs."""
+        return any(self.placeholder in argument for argument in self.command)
 
 
 @dataclass(frozen=True)
@@ -179,22 +231,55 @@ class Renames:
 @dataclass(frozen=True)
 class Policy:
     """
-    The levels that block, by default and for each rule.
+    The levels that block, by default, for each resource and for each rule.
 
     Attributes
     ----------
     block : frozenset[str]
-        Levels that block when neither the rule nor the check declares its own.
+        Levels that block when neither the rule, nor the resource, nor the check declares its own.
     rules : Mapping[str, frozenset[str]]
         Levels that block for one rule, keyed by `tool|ruleId`.
+    resources : Mapping[str, frozenset[str]]
+        Levels that block for the results of a resource, keyed by a `path:` resource; a key that
+        ends with `/` also covers every resource below its folder.
     """
 
     block: frozenset[str]
     rules: Mapping[str, frozenset[str]] = field(default_factory=dict)
+    resources: Mapping[str, frozenset[str]] = field(default_factory=dict)
 
-    def blocking_levels(self, tool: str, rule_id: str, check: Check | None) -> frozenset[str]:
+    def resource_levels(self, resource: str) -> frozenset[str] | None:
         """
-        Return the levels that block for one rule, the most specific declaration winning.
+        Return the levels declared for a resource by its longest matching key, or None.
+
+        A key matches the resource equal to it; a key ending with `/` also matches its folder
+        written without the final `/`, and every resource below the folder. An `id:` resource
+        matches no key.
+
+        Examples
+        --------
+        >>> policy = Policy(frozenset({"error"}), resources={
+        ...     "path:projects/": frozenset({"error"}), "path:projects/a/": frozenset()})
+        >>> policy.resource_levels("path:projects/a/notes/b.md")
+        frozenset()
+        >>> sorted(policy.resource_levels("path:projects/b"))
+        ['error']
+        >>> policy.resource_levels("path:projects-old/c.md") is None
+        True
+        """
+        matching = [
+            key
+            for key in self.resources
+            if resource == key
+            or (key.endswith("/") and (resource == key[:-1] or resource.startswith(key)))
+        ]
+        return self.resources[max(matching, key=len)] if matching else None
+
+    def blocking_levels(
+        self, tool: str, rule_id: str, check: Check | None, resource: str | None = None
+    ) -> frozenset[str]:
+        """
+        Return the levels that block for one result, the most specific declaration winning.
 
         Parameters
         ----------
@@ -204,16 +289,24 @@ class Policy:
             `ruleId` of the result.
         check : Check | None
             Check whose log holds the result, or None for a result of the gate itself.
+        resource : str | None, default None
+            Resource of the result, or None to leave the declarations of resources unread, as
+            for a result of the gate itself.
 
         Returns
         -------
         frozenset[str]
-            The levels of the rule declaration when one exists, otherwise those of the check
-            when it declares some, otherwise the default of the policy.
+            The levels of the rule declaration when one exists, otherwise those of the longest
+            matching resource declaration, otherwise those of the check when it declares some,
+            otherwise the default of the policy.
         """
         rule = self.rules.get(f"{tool}|{rule_id}")
         if rule is not None:
             return rule
+        if resource is not None:
+            levels = self.resource_levels(resource)
+            if levels is not None:
+                return levels
         if check is not None and check.block is not None:
             return check.block
         return self.block
@@ -271,8 +364,8 @@ def _fail(path: Path, location: str, problem: str) -> ConfigurationError:
     return ConfigurationError(f"{path}: {location}: {problem}")
 
 
-def _check_schema(data: Any, path: Path) -> None:
-    """Stop unless the document declares the format read by this release in `_schema`."""
+def _check_schema(data: Any, path: Path) -> str:
+    """Return the format declared in `_schema`, or stop unless this release reads it."""
     if isinstance(data, Mapping) and RETIRED_SCHEMA_KEY in data:
         raise _fail(
             path,
@@ -283,15 +376,38 @@ def _check_schema(data: Any, path: Path) -> None:
     schema = data.get("_schema") if isinstance(data, Mapping) else None
     if schema is None:
         raise _fail(path, "_schema", f"is absent; expected `{CONFIGURATION_SCHEMA}`")
-    if schema != CONFIGURATION_SCHEMA:
-        raise _fail(path, "_schema", f"is {schema!r}; expected `{CONFIGURATION_SCHEMA}`")
+    if schema not in READ_SCHEMAS:
+        raise _fail(
+            path,
+            "_schema",
+            f"is {schema!r}; expected `{CONFIGURATION_SCHEMA}`, or `{FORMAT_3_SCHEMA}` without "
+            "the keys of format 4",
+        )
+    return str(schema)
 
 
-def _table(value: Any, path: Path, location: str, allowed: frozenset[str]) -> Mapping[str, Any]:
-    """Return a table after checking that it holds only the allowed keys."""
+def _table(
+    value: Any,
+    path: Path,
+    location: str,
+    allowed: frozenset[str],
+    later: frozenset[str] = frozenset(),
+) -> Mapping[str, Any]:
+    """Return a table after checking that it holds only the allowed keys.
+
+    A key of `later` belongs to format 4 and is not allowed here; the message names the format to
+    declare.
+    """
     if not isinstance(value, Mapping):
         raise _fail(path, location, "is not a table")
     unknown = sorted(set(value) - allowed)
+    newer = [key for key in unknown if key in later]
+    if newer:
+        raise _fail(
+            path,
+            location,
+            f'holds keys {newer} of format 4; declare `_schema = "{CONFIGURATION_SCHEMA}"`',
+        )
     if unknown:
         raise _fail(path, location, f"holds unknown keys {unknown}")
     return value
@@ -366,27 +482,48 @@ def _renames(value: Any, path: Path) -> Renames:
     return Renames(rules, resources)
 
 
-def _policy(value: Any, path: Path) -> Policy:
-    """Validate the table `policy`."""
-    table = _table(value, path, "policy", _POLICY_KEYS)
+def _resource_key(key: str, path: Path, location: str) -> str:
+    """Return a key of `policy.resources`, a normalized `path:` resource, or raise."""
+    try:
+        check_resource(key)
+    except ProfileError as error:
+        raise _fail(path, location, str(error)) from error
+    if not key.startswith("path:"):
+        raise _fail(path, location, f"key {key!r} is not a `path:` resource; no `id:` matches")
+    return key
+
+
+def _policy(value: Any, path: Path, format_4: bool) -> Policy:
+    """Validate the table `policy`; only format 4 admits `resources`."""
+    allowed = _POLICY_KEYS | _FORMAT_4_POLICY_KEYS if format_4 else _POLICY_KEYS
+    table = _table(value, path, "policy", allowed, _FORMAT_4_POLICY_KEYS)
     if "block" not in table:
         raise _fail(path, "policy", "declares no `block`")
     rules = _table(table.get("rules", {}), path, "policy.rules", frozenset(table.get("rules", {})))
+    resources_table = table.get("resources", {})
+    resources = _table(resources_table, path, "policy.resources", frozenset(resources_table))
     return Policy(
         _levels(table["block"], path, "policy.block"),
         {
             _rule_key(key, path, "policy.rules"): _levels(levels, path, f"policy.rules.{key!r}")
             for key, levels in rules.items()
         },
+        {
+            _resource_key(key, path, "policy.resources"): _levels(
+                levels, path, f"policy.resources.{key!r}"
+            )
+            for key, levels in resources.items()
+        },
     )
 
 
-def _check(name: str, value: Any, path: Path, root: Path) -> Check:
-    """Validate one table of `checks`."""
+def _check(name: str, value: Any, path: Path, root: Path, format_4: bool) -> Check:
+    """Validate one table of `checks`; only format 4 admits `logs`."""
     location = f"checks.{name}"
     if not CHECK_NAME_PATTERN.fullmatch(name):
         raise _fail(path, location, f"name does not match {CHECK_NAME_PATTERN.pattern}")
-    table = _table(value, path, location, _CHECK_KEYS)
+    allowed = _CHECK_KEYS | _FORMAT_4_CHECK_KEYS if format_4 else _CHECK_KEYS
+    table = _table(value, path, location, allowed, _FORMAT_4_CHECK_KEYS)
     if "command" not in table:
         raise _fail(path, location, "declares no `command`")
     command = table["command"]
@@ -397,19 +534,50 @@ def _check(name: str, value: Any, path: Path, root: Path) -> Check:
     scope = table.get("scope", "root")
     if scope not in SCOPES:
         raise _fail(path, f"{location}.scope", f"is not one of {list(SCOPES)}")
+    exit_codes = _exit_codes(table.get("exit_codes", [0, 1]), path, f"{location}.exit_codes")
+    levels = None if block is None else _levels(block, path, f"{location}.block")
+    if "logs" in table:
+        if "log" in table:
+            raise _fail(path, location, "declares both `log` and `logs`")
+        if any(LOG_PLACEHOLDER in argument for argument in arguments):
+            raise _fail(
+                path,
+                f"{location}.command",
+                "holds `{log}`; a check that declares `logs` uses `{logs}`",
+            )
+        folder = (root / _text(table["logs"], path, f"{location}.logs")).resolve()
+        return Check(name, arguments, None, exit_codes, levels, scope, folder)
+    if format_4 and any(LOGS_PLACEHOLDER in argument for argument in arguments):
+        raise _fail(path, f"{location}.command", "holds `{logs}`, but the check declares no `logs`")
     log = (
         _text(table["log"], path, f"{location}.log")
         if "log" in table
         else RESULTS_FOLDER / f"{name}.sarif"
     )
-    return Check(
-        name,
-        arguments,
-        (root / log).resolve(),
-        _exit_codes(table.get("exit_codes", [0, 1]), path, f"{location}.exit_codes"),
-        None if block is None else _levels(block, path, f"{location}.block"),
-        scope,
-    )
+    return Check(name, arguments, (root / log).resolve(), exit_codes, levels, scope)
+
+
+def _check_places(checks: tuple[Check, ...], output: Path, path: Path) -> None:
+    """Stop unless the logs, the folders of logs and the output are distinct places.
+
+    The gate deletes and reads the files directly inside each folder of logs, so no log and not
+    the output lies there.
+    """
+    logs = [check.log for check in checks if check.log is not None]
+    if len(set(logs)) != len(logs):
+        raise _fail(path, "checks", "two checks declare one log")
+    if output in logs:
+        raise _fail(path, "output", "coincides with the log of a check")
+    folders = {check.logs: check.name for check in checks if check.logs is not None}
+    if len(folders) != sum(check.logs is not None for check in checks):
+        raise _fail(path, "checks", "two checks declare one folder of logs")
+    for check in checks:
+        if check.log is not None and (check.log in folders or check.log.parent in folders):
+            owner = folders.get(check.log, folders.get(check.log.parent))
+            raise _fail(path, f"checks.{check.name}.log", f"lies in the folder of logs of {owner}")
+    if output in folders or output.parent in folders:
+        owner = folders.get(output, folders.get(output.parent))
+        raise _fail(path, "output", f"lies in the folder of logs of {owner}")
 
 
 def parse_configuration(data: Mapping[str, Any], path: Path, root: Path) -> Configuration:
@@ -433,15 +601,16 @@ def parse_configuration(data: Mapping[str, Any], path: Path, root: Path) -> Conf
     Raises
     ------
     ConfigurationError
-        If a key is unknown or missing, `_schema` is not the one read by this release, a value
-        breaks its form, two checks share a log, the output coincides with a log, the
-        configuration or suppressions file lies outside the root, or a rename map renames a value
-        again. A log or an output left undeclared takes its default place before these rules
-        apply.
+        If a key is unknown or missing, `_schema` is not a format read by this release, a file of
+        format 3 holds a key of format 4, a value breaks its form, two checks share a log or a
+        folder of logs, the output coincides with a log, a log or the output lies directly in a
+        folder of logs, the configuration or suppressions file lies outside the root, or a rename
+        map renames a value again. A log or an output left undeclared takes its default place
+        before these rules apply.
     """
     path = path.resolve()
     root = root.resolve()
-    _check_schema(data, path)
+    format_4 = _check_schema(data, path) == CONFIGURATION_SCHEMA
     table = _table(data, path, "top level", _TOP_KEYS)
     for key in ("policy", "checks"):
         if key not in table:
@@ -456,18 +625,16 @@ def parse_configuration(data: Mapping[str, Any], path: Path, root: Path) -> Conf
     checks_table = _table(table["checks"], path, "checks", frozenset(table["checks"]))
     if not checks_table:
         raise _fail(path, "checks", "declares no check")
-    checks = tuple(_check(name, value, path, root) for name, value in checks_table.items())
+    checks = tuple(
+        _check(name, value, path, root, format_4) for name, value in checks_table.items()
+    )
     output = (
         root / (_text(table["output"], path, "output") if "output" in table else DEFAULT_OUTPUT)
     ).resolve()
-    logs = [check.log for check in checks]
-    if len(set(logs)) != len(logs):
-        raise _fail(path, "checks", "two checks declare one log")
-    if output in logs:
-        raise _fail(path, "output", "coincides with the log of a check")
+    _check_places(checks, output, path)
     renames = _renames(table["renames"], path) if "renames" in table else Renames()
     return Configuration(
-        path, root, output, suppressions, _policy(table["policy"], path), checks, renames
+        path, root, output, suppressions, _policy(table["policy"], path, format_4), checks, renames
     )
 
 

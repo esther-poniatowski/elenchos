@@ -2,12 +2,15 @@
 _schema: kleisis:schema-registry@2
 schemas:
   "elenchos:configuration@3": "src/elenchos/schemas/configuration.v3.schema.json"
+  "elenchos:configuration@4": "src/elenchos/schemas/configuration.v4.schema.json"
   "elenchos:suppressions@1": "src/elenchos/schemas/suppressions.v1.schema.json"
 exports:
   - "elenchos:configuration@3"
+  - "elenchos:configuration@4"
   - "elenchos:suppressions@1"
 resources:
   "https://github.com/esther-poniatowski/elenchos/specs/schemas/configuration.v3.schema.json": "src/elenchos/schemas/configuration.v3.schema.json"
+  "https://github.com/esther-poniatowski/elenchos/specs/schemas/configuration.v4.schema.json": "src/elenchos/schemas/configuration.v4.schema.json"
   "https://github.com/esther-poniatowski/elenchos/specs/schemas/findings-profile.v1.schema.json": "src/elenchos/schemas/findings-profile.v1.schema.json"
   "https://github.com/esther-poniatowski/elenchos/specs/schemas/suppressions.v1.schema.json": "src/elenchos/schemas/suppressions.v1.schema.json"
 keywords:

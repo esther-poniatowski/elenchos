@@ -11,6 +11,7 @@ import pytest
 from elenchos.config import (
     DEFAULT_EXIT_CODES,
     Check,
+    Policy,
     discover_configuration,
     discover_root,
     parse_configuration,
@@ -180,6 +181,122 @@ def test_a_root_that_excludes_the_configuration_file_is_rejected() -> None:
     """The gate names the configuration file as a resource under the root, so it lies there."""
     with pytest.raises(ConfigurationError, match="does not contain"):
         parse_configuration(VALID_CONFIGURATION, CONFIG_PATH, ROOT / "sub")
+
+
+# --- Format 4: folders of logs and levels of resources ----------------------------------------
+
+VALID_CONFIGURATION_4: dict[str, Any] = {
+    **copy.deepcopy(VALID_CONFIGURATION),
+    "_schema": "elenchos:configuration@4",
+    "policy": {
+        "block": ["error"],
+        "rules": {"terms|terms/advice": []},
+        "resources": {"path:projects/": ["error"], "path:projects/a/": [], "path:a.md": []},
+    },
+}
+VALID_CONFIGURATION_4["checks"]["jobs"] = {
+    "command": ["run-jobs", "--output", "{logs}/_job.sarif"],
+    "logs": "build/elenchos/jobs",
+    "exit_codes": [0, 1],
+}
+
+# Each edit breaks a rule of format 4 that both the loader and the published schema state.
+FORMAT_4_EDITS: dict[str, Callable[[dict[str, Any]], None]] = {
+    "id-resource-key": lambda d: d["policy"]["resources"].update({"id:item-ab12": []}),
+    "bare-resource-key": lambda d: d["policy"]["resources"].update({"projects/b/": []}),
+    "resource-unknown-level": lambda d: d["policy"]["resources"].update({"path:b.md": ["fatal"]}),
+    "log-and-logs": lambda d: d["checks"]["jobs"].update(log="build/jobs.sarif"),
+    "empty-logs": lambda d: d["checks"]["jobs"].update(logs=""),
+}
+
+
+def test_format_4_reads_the_folder_of_logs_and_the_levels_of_resources() -> None:
+    """A check of format 4 may read a folder of logs, and the policy may key levels by resource."""
+    configuration = parse_configuration(VALID_CONFIGURATION_4, CONFIG_PATH, ROOT)
+    jobs = configuration.checks[-1]
+    assert jobs.log is None
+    assert jobs.logs == ROOT.resolve() / "build" / "elenchos" / "jobs"
+    assert jobs.arguments == ("run-jobs", "--output", f"{jobs.logs}/_job.sarif")
+    assert configuration.policy.resources["path:projects/a/"] == frozenset()
+
+
+@pytest.mark.parametrize("case", sorted(FORMAT_4_EDITS))
+def test_invalid_format_4_configuration_is_rejected(case: str) -> None:
+    """Each planted breach of format 4 is rejected by the loader."""
+    with pytest.raises(ConfigurationError):
+        parse_configuration(edited(VALID_CONFIGURATION_4, FORMAT_4_EDITS[case]), CONFIG_PATH, ROOT)
+
+
+@pytest.mark.parametrize("case", sorted(FORMAT_4_EDITS))
+def test_configuration_schema_4_rejects_what_the_loader_rejects(case: str) -> None:
+    """The published schema of format 4 rejects each planted breach of format 4."""
+    document = edited(VALID_CONFIGURATION_4, FORMAT_4_EDITS[case])
+    assert not schema_accepts("configuration.v4.schema.json", document)
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda d: d["checks"]["jobs"].update(command=["run-jobs", "{log}"]),
+        lambda d: d["checks"]["links"].update(command=["check-links", "{logs}"]),
+        lambda d: d["checks"]["links"].update(log="build/elenchos/jobs/links.sarif"),
+        lambda d: d.update(output="build/elenchos/jobs/gate.sarif"),
+        lambda d: d["checks"].update(other={"command": ["x"], "logs": "build/elenchos/jobs"}),
+        lambda d: d["checks"]["links"].update(log="build/elenchos/jobs"),
+    ],
+    ids=[
+        "log-placeholder-with-logs",
+        "logs-placeholder-without-logs",
+        "log-in-a-folder-of-logs",
+        "output-in-a-folder-of-logs",
+        "shared-folder-of-logs",
+        "log-is-a-folder-of-logs",
+    ],
+)
+def test_format_4_rules_beyond_the_schema_are_rejected(
+    edit: Callable[[dict[str, Any]], None],
+) -> None:
+    """The loader rejects the rules of format 4 that a JSON Schema cannot state."""
+    with pytest.raises(ConfigurationError):
+        parse_configuration(edited(VALID_CONFIGURATION_4, edit), CONFIG_PATH, ROOT)
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda d: d["checks"]["links"].update(logs="build/links"),
+        lambda d: d["policy"].update(resources={"path:a.md": []}),
+    ],
+    ids=["logs", "policy-resources"],
+)
+def test_format_3_names_the_format_that_admits_a_key_of_format_4(
+    edit: Callable[[dict[str, Any]], None],
+) -> None:
+    """A file of format 3 that holds a key of format 4 is told to declare format 4."""
+    with pytest.raises(ConfigurationError, match="of format 4") as excinfo:
+        parse_configuration(edited(VALID_CONFIGURATION, edit), CONFIG_PATH, ROOT)
+    assert '_schema = "elenchos:configuration@4"' in str(excinfo.value)
+    assert not schema_accepts("configuration.v3.schema.json", edited(VALID_CONFIGURATION, edit))
+
+
+def test_format_3_is_still_read_by_the_loader_and_the_schema_of_format_4_rejects_it() -> None:
+    """A file of format 3 keeps its meaning; the schema of format 4 admits only format 4."""
+    assert parse_configuration(VALID_CONFIGURATION, CONFIG_PATH, ROOT).policy.resources == {}
+    assert not schema_accepts("configuration.v4.schema.json", VALID_CONFIGURATION)
+
+
+def test_the_longest_resource_key_decides_below_the_rule() -> None:
+    """Precedence: the rule, the longest matching resource key, the check, the default."""
+    configuration = parse_configuration(VALID_CONFIGURATION_4, CONFIG_PATH, ROOT)
+    policy, terms = configuration.policy, configuration.checks[1]
+    assert policy.blocking_levels("terms", "terms/advice", terms, "path:a.md") == frozenset()
+    assert policy.blocking_levels("lab", "x", terms, "path:a.md") == frozenset()
+    assert policy.blocking_levels("lab", "x", terms, "path:projects/a/b.md") == frozenset()
+    assert policy.blocking_levels("lab", "x", terms, "path:projects/b.md") == {"error"}
+    assert policy.blocking_levels("lab", "x", terms, "path:a.md.bak") == {"error", "warning"}
+    assert policy.blocking_levels("lab", "x", terms, "id:projects") == {"error", "warning"}
+    assert policy.blocking_levels("lab", "x", None, "path:other.md") == {"error"}
+    assert Policy(frozenset()).resource_levels("path:a.md") is None
 
 
 # --- Root and place of the configuration file -------------------------------------------------
@@ -353,14 +470,26 @@ def test_configuration_schema_accepts_the_default_places() -> None:
 def test_schemas_accept_the_valid_documents() -> None:
     """The published schemas accept the documents that the loaders accept."""
     assert schema_accepts("configuration.v3.schema.json", VALID_CONFIGURATION)
+    assert schema_accepts("configuration.v4.schema.json", VALID_CONFIGURATION_4)
     assert schema_accepts("suppressions.v1.schema.json", VALID_SUPPRESSIONS)
 
 
 @pytest.mark.parametrize("case", sorted(CONFIGURATION_EDITS))
 def test_configuration_schema_rejects_what_the_loader_rejects(case: str) -> None:
-    """The published configuration schema rejects each planted breach."""
+    """The published configuration schemas reject each planted breach, in both formats."""
     document = edited(VALID_CONFIGURATION, CONFIGURATION_EDITS[case])
     assert not schema_accepts("configuration.v3.schema.json", document)
+    document = edited(VALID_CONFIGURATION_4, CONFIGURATION_EDITS[case])
+    assert not schema_accepts("configuration.v4.schema.json", document)
+
+
+@pytest.mark.parametrize("case", sorted(CONFIGURATION_EDITS))
+def test_format_4_loader_rejects_each_breach_of_format_3(case: str) -> None:
+    """Each planted breach of format 3 is a breach of format 4 too."""
+    with pytest.raises(ConfigurationError):
+        parse_configuration(
+            edited(VALID_CONFIGURATION_4, CONFIGURATION_EDITS[case]), CONFIG_PATH, ROOT
+        )
 
 
 @pytest.mark.parametrize("case", sorted(SUPPRESSION_EDITS))
@@ -443,13 +572,13 @@ def test_configuration_names_the_expected_identifier(
     """An absent or a wrong `_schema` stops the run and names the expected value."""
     with pytest.raises(ConfigurationError, match="_schema") as excinfo:
         parse_configuration(edited(VALID_CONFIGURATION, edit), CONFIG_PATH, ROOT)
-    assert "elenchos:configuration@3" in str(excinfo.value), name
+    assert "elenchos:configuration@4" in str(excinfo.value), name
 
 
 def test_configuration_with_the_old_key_names_the_value_to_write() -> None:
     """The former key `version` is rejected with the assignment that replaces it."""
     document = edited(VALID_CONFIGURATION, lambda d: (d.pop("_schema"), d.update(version=3)))
-    with pytest.raises(ConfigurationError, match='_schema = "elenchos:configuration@3"'):
+    with pytest.raises(ConfigurationError, match='_schema = "elenchos:configuration@4"'):
         parse_configuration(document, CONFIG_PATH, ROOT)
 
 

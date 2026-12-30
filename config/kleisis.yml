@@ -7,6 +7,7 @@ paths:
 
 exports:
   - elenchos:configuration@3
+  - elenchos:configuration@4
   - elenchos:suppressions@1
 
 keywords:

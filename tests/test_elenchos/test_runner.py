@@ -344,7 +344,7 @@ def test_placeholder_passes_the_default_log_to_the_command(tmp_path: Path) -> No
     """A check without `log` writes the log named by `{log}`, in `build/elenchos/<name>.sarif`."""
     configuration = load_configuration(default_log_consumer(tmp_path, "{log}"), tmp_path)
     outcome = run_check(configuration.checks[0], configuration.root)
-    assert outcome.failure is None
+    assert not outcome.failures
     assert [run["tool"]["driver"]["name"] for run in outcome.runs] == ["linker"]
     assert (tmp_path / "build" / "elenchos" / "linker.sarif").is_file()
     assert not (tmp_path / "{log}").exists()
@@ -355,7 +355,7 @@ def test_placeholder_passes_a_declared_log_to_the_command(tmp_path: Path) -> Non
     path = default_log_consumer(tmp_path, "{log}", log="logs/custom.sarif")
     configuration = load_configuration(path, tmp_path)
     outcome = run_check(configuration.checks[0], configuration.root)
-    assert outcome.failure is None
+    assert not outcome.failures
     assert (tmp_path / "logs" / "custom.sarif").is_file()
 
 
@@ -363,7 +363,7 @@ def test_command_writing_the_default_log_needs_no_placeholder(tmp_path: Path) ->
     """A check without `log` nor `{log}` is read at the default place, where its command writes."""
     path = default_log_consumer(tmp_path, "build/elenchos/linker.sarif")
     configuration = load_configuration(path, tmp_path)
-    assert run_check(configuration.checks[0], configuration.root).failure is None
+    assert not run_check(configuration.checks[0], configuration.root).failures
 
 
 def test_missing_log_without_placeholder_names_the_place_and_the_placeholder(
@@ -373,8 +373,7 @@ def test_missing_log_without_placeholder_names_the_place_and_the_placeholder(
     configuration = load_configuration(
         default_log_consumer(tmp_path, "logs/linker.sarif"), tmp_path
     )
-    failure = run_check(configuration.checks[0], configuration.root).failure
-    assert failure is not None
+    (failure,) = run_check(configuration.checks[0], configuration.root).failures
     assert failure.rule_id == CHECK_MISSING_LOG
     assert "build/elenchos/linker.sarif" in failure.message
     assert "{log}" in failure.message
@@ -518,4 +517,118 @@ def test_configuration_with_the_old_key_exits_with_status_two(tmp_path: Path) ->
     outcome = invoke(path)
 
     assert outcome.exit_code == 2
-    assert '_schema = "elenchos:configuration@3"' in outcome.output
+    assert '_schema = "elenchos:configuration@4"' in outcome.output
+
+
+# --- Folders of logs and levels of resources (format 4) ---------------------------------------
+
+
+def folder_consumer(root: Path, *specs: str, resources: str = "", rules: str = "") -> Path:
+    """Write a consumer of format 4 holding one check `jobs` that writes `specs` into the folder
+    of logs `build/jobs`, and the policy tables given."""
+    path = root / "elenchos.toml"
+    root.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        f"""_schema = "elenchos:configuration@4"
+
+[policy]
+block = ["error"]
+
+[policy.rules]
+{rules}
+
+[policy.resources]
+{resources}
+
+[checks.jobs]
+command = {command("folder_check.py", "{logs}", *specs)}
+logs = "build/jobs"
+""",
+        encoding="utf-8",
+    )
+    return path
+
+
+def run_folder(path: Path) -> tuple[Configuration, Report]:
+    """Run the checks of a consumer without suppressions, and judge their outcomes."""
+    configuration = load_configuration(path, path.parent)
+    outcomes = [run_check(check, configuration.root) for check in configuration.checks]
+    return configuration, judge(configuration, outcomes, {})
+
+
+def test_each_log_of_a_folder_is_read_and_validated_on_its_own(tmp_path: Path) -> None:
+    """The valid logs of a folder keep their runs; each invalid log yields its own failure,
+    whose result of the gate takes the path of the log as discriminator."""
+    path = folder_consumer(tmp_path, "p:valid", "q:garbage", "r:garbage", "s:valid")
+    configuration, report = run_folder(path)
+    outcome = run_check(configuration.checks[0], configuration.root)
+    assert [
+        run["results"][0]["locations"][0]["logicalLocations"][0]["name"] for run in outcome.runs
+    ] == ["path:p/a.md", "path:s/a.md"]
+    assert [failure.log for failure in outcome.failures] == [
+        "build/jobs/q.sarif",
+        "build/jobs/r.sarif",
+    ]
+    gate_identities = [finding.identity for finding in report.findings if finding.check is None]
+    assert gate_identities == [
+        "elenchos|check/invalid-log|path:elenchos.toml|/checks/jobs|build/jobs/q.sarif",
+        "elenchos|check/invalid-log|path:elenchos.toml|/checks/jobs|build/jobs/r.sarif",
+    ]
+
+
+def test_earlier_logs_directly_inside_the_folder_are_deleted(tmp_path: Path) -> None:
+    """Before the run, the gate deletes the files `*.sarif` directly inside the folder, and
+    leaves the other files and the subfolders."""
+    path = folder_consumer(tmp_path, "p:valid")
+    folder = tmp_path / "build" / "jobs"
+    (folder / "deeper").mkdir(parents=True)
+    for name in ("old.sarif", "notes.txt", "deeper/kept.sarif"):
+        (folder / name).write_text("not a SARIF log", encoding="utf-8")
+    configuration, _ = run_folder(path)
+    outcome = run_check(configuration.checks[0], configuration.root)
+    assert not outcome.failures
+    assert not (folder / "old.sarif").exists()
+    assert (folder / "notes.txt").is_file()
+    assert (folder / "deeper" / "kept.sarif").is_file()
+
+
+def test_a_folder_left_empty_is_a_missing_log(tmp_path: Path) -> None:
+    """A command that writes no log in its folder fails with `check/missing-log`, naming the
+    folder."""
+    configuration, report = run_folder(folder_consumer(tmp_path, "p:none"))
+    (failure,) = run_check(configuration.checks[0], configuration.root).failures
+    assert failure.rule_id == CHECK_MISSING_LOG
+    assert "in build/jobs" in failure.message
+    assert gate_rules(report) == [CHECK_MISSING_LOG]
+
+
+def test_levels_block_by_rule_then_resource_then_default(tmp_path: Path) -> None:
+    """The longest matching key of `policy.resources` decides below `policy.rules`."""
+    path = folder_consumer(
+        tmp_path,
+        "p:valid",
+        "q:valid",
+        "s:valid",
+        resources='"path:p/" = []\n"path:q/" = []\n"path:q/a.md" = ["error"]',
+        rules='"linker|links/other" = []',
+    )
+    _, report = run_folder(path)
+    blocking = {f.identity: f.blocking for f in report.findings}
+    assert blocking == {
+        "linker|links/broken|path:p/a.md": False,
+        "linker|links/broken|path:q/a.md": True,
+        "linker|links/broken|path:s/a.md": True,
+    }
+    path = folder_consumer(
+        tmp_path, "p:valid", resources='"path:p/" = []', rules='"linker|links/broken" = ["error"]'
+    )
+    _, report = run_folder(path)
+    assert [f.blocking for f in report.findings] == [True]
+
+
+def test_a_result_of_the_gate_ignores_the_levels_of_resources(tmp_path: Path) -> None:
+    """A failed check, located at the configuration file, is judged by the rules and the default
+    only."""
+    path = folder_consumer(tmp_path, "p:garbage", resources='"path:elenchos.toml" = []')
+    _, report = run_folder(path)
+    assert [(f.check, f.blocking) for f in report.findings] == [(None, True)]

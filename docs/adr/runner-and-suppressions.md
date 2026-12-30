@@ -3,7 +3,7 @@ tags:
   - decision
 status: accepted
 created: 2026-10-31
-revised: 2026-11-01
+revised: 2026-12-30
 index: "[Architecture decisions](docs/adr/_index.md)"
 aliases:
   - Runner and suppressions decision
@@ -116,10 +116,31 @@ The [decision on tool roles](https://github.com/esther-poniatowski/geonexus/blob
 | Rewriting `level` in the merged log | The log shows the verdict | The profile leaves the level to the producer, and a viewer would lose the default level |
 | **Levels declared by default, per check and per rule, the most specific winning** | Expresses a non-gating check and a non-gating rule; the level stays the producer's | Taken |
 
+**Logs of a command that checks several units** (weighed on 2026-12-30).
+
+| Option | Benefit | Reason it is not taken |
+| ------ | ------- | ---------------------- |
+| One check per unit | Format 3 holds it | The configuration names each unit again, beside the command, and grows with each unit |
+| One log merged by the command | One log per check, as in format 3 | Every such command must merge SARIF runs, and one invalid unit log invalidates the runs of every unit |
+| **A folder of logs, each log read on its own** | The command writes the logs of its units unchanged; an invalid log fails alone | Taken |
+
+**Blocking for a set of units in migration** (weighed on 2026-12-30).
+
+| Option | Benefit | Reason it is not taken |
+| ------ | ------- | ---------------------- |
+| Suppressions of the current findings | No new key | An entry tolerates one identity, so each new finding of a unit in migration needs an `update --accept`, and the file no longer records only accepted debts |
+| `block = []` on one check per unit | Format 3 holds it | Requires one check per unit, so the configuration names each unit again |
+| **Levels per resource, `policy.resources`, below the rule and above the check** | One line per unit in migration; a rule declared for the whole consumer still wins | Taken |
+
 ## Consequences
 
 - **Findings profile.** Section 1 and section 5.6 add the rules of the verdict to the rejected input: a `level` among the three admitted values, a `message.text`, an array of results unless the run failed, well-formed invocations, and no object written by the gate only. Section 3 describes incomplete runs, and the run of the gate with its five rules; section 4.7 refers to the suppressions file and its properties; the open point on a crash of a producer is settled.
 - **Decision on tool roles.** Its section "Findings" and item 5 of "Roles" hold as written. The hook of Geonexus invokes `elenchos check --config <path>` once its producers write the profile; its configuration replaces `config/checks.yaml` under `baselines` and `gating`. The baselines of `specs/baselines/` convert into one suppressions file through the ordinal.
 - **Scoped runs** (amended on 2026-11-01). The runner of Geonexus checks the files changed since the last commit, and a full run alone would report the entries of unscanned files as stale. Therefore, version 2 of the configuration lets a check declare `scope = "paths"`. A scoped run passes its paths to such a check, and an unmatched entry outside the scope counts as unverified ([gate configuration, section 4](../configuration.md#4-stale-suppressions)).
 - **Rename maps** (amended on 2026-11-01). The maps of profile section 5.5 are the keys `renames.rules` and `renames.resources` of version 2 of the configuration, applied to stored suppressions before matching.
+- **Folders of logs and levels of resources** (amended on 2026-12-30). Version 4 of the configuration adds two keys ([gate configuration, section 1](../configuration.md#1-configuration)):
+  - `checks.<name>.logs`, named by the placeholder `{logs}`: the gate deletes the files `*.sarif` of the folder before the run, then reads them one by one;
+  - `policy.resources`: among the `path:` keys that match a result, the longest decides, between `policy.rules` and the `block` of the check.
+
+  When a command runs one checker per unit, such as a job of a workspace manager, it reports each unit in its own log. Then, the consumer relaxes the units still in migration and keeps the other units blocking. The gate still reads version 3.
 - **Shrinking** (amended on 2026-11-01). `elenchos update` prunes the stale entries and accepts the current findings, check by check; a legacy baseline converts by accepting once the findings that it tolerates ([gate configuration, section 5](../configuration.md#5-updating-the-suppressions-file)).

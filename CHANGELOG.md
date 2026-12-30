@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
+- Version 4 of the configuration, `elenchos:configuration@4`, published as `configuration.v4.schema.json` and exported by the registry ([gate configuration](docs/configuration.md#1-configuration)). Version 4 adds two keys:
+  - `checks.<name>.logs`, a folder of logs that replaces `log`; the command names it by `{logs}`. The gate deletes the files `*.sarif` directly inside the folder before the run, then reads and validates each of them on its own. An invalid log yields its own result of `check/invalid-log`, whose discriminator is the path of the log, and the valid logs keep their runs.
+  - `policy.resources`, the levels that block for the results of a `path:` resource. When a key ends with `/`, it covers its folder, and the longest matching key wins. These levels override the `block` of the check, and `policy.rules` overrides them.
+
+  The gate still reads version 3. When a file of version 3 holds a key of version 4, the message names the `_schema` to declare.
 - `elenchos validate` validates the frontmatter of each note that names no contract against the metadata schema named by `indexes.metadata_schema` in the configuration of Anagraphe, under the rule `frontmatter/invalid`. A consumer that names such a schema may receive new findings. The extra `validate` requires `anagraphe-read` 0.15 or later.
 - `elenchos validate` reports each property excluded by `unevaluatedProperties: false` at its own pointer. The command reported the whole object once.
 - **Breaking.** `elenchos validate` rejects a text that breaks `format: date`, such as `2026-13-45`. The command read every `format` as an annotation. The other formats remain annotations ([record validation](docs/validation.md#^formats)). The function `elenchos.profile.keyed_validation` takes the formats to check as its argument `formats`.
@@ -20,6 +25,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Changed
 
+- **Breaking.** The Python interface of the runner changes in three places:
+  - the tuple `CheckOutcome.failures` replaces `CheckOutcome.failure`, since a check may fail once per log of its folder;
+  - `Check.log` is None for a check that declares `logs`;
+  - `Policy.blocking_levels` takes the resource of the result as its fourth parameter.
+
+  The message on a wrong or absent `_schema` names `elenchos:configuration@4`.
 - **Breaking.** `elenchos validate` reports a value that satisfies no branch of an `anyOf` or a `oneOf` by the errors of the branch that the value means, each at its own pointer. The command reported the whole value once. A suppression of such a finding is accepted again. The [record validation](docs/validation.md#^nearest-cause) defines the branch meant.
 - **Breaking.** Elenchos requires Hodegos, and its extra `validate` requires Kleisis and `anagraphe-read`, by version ranges instead of Git commits. pip finds these tools on no index, so a consumer that installs through pip names each of them, and Merismos for the extra, at a commit of its own. The conda recipe now names no Git URL, which conda rejects.
 - The vectors of the profile name their sample drivers under the neutral namespace `lab`, with `lab-other` for a second tool, in place of the names of tools and consumers that depend on Elenchos. The identity vectors change the tool component of their expected identities accordingly, and every other component stays. The rejected vectors and the nonconforming vector `property-of-another-tool` take the same names. A consumer that runs the vectors at a former tag keeps the former names; the tarball of `@elenchos/profile` ships no vector.
