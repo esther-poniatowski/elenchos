@@ -49,6 +49,14 @@ jobs:
       - name: Install Semantic Release
         run: pip install python-semantic-release
 
+      # The build command of the version command stamps the TypeScript package with npm.
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: packages/profile/package-lock.json
+
       - name: Record Starting Commit
         id: head
         run: echo "before=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -65,13 +73,6 @@ jobs:
         run: semantic-release --config config/tools/releaserc.toml publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: packages/profile/package-lock.json
 
       # npm installs no subdirectory of a Git repository, so the TypeScript implementation ships as
       # a tarball attached to the release of its tag. The script prepack builds it at the version

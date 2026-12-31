@@ -11,6 +11,8 @@
 # semantic-release --config config/tools/releaserc.toml -v version
 # ```
 #
+# The build command requires `npm` on the path.
+#
 # Notes
 # -----
 # This configuration file is used in the GitHub action `release.yml` to automate the release
@@ -35,12 +37,19 @@ allow_zero_version = true
 
 # Version sources
 version_toml = ["pyproject.toml:project.version"]
-version_variables = ["CITATION.cff:version", "packages/profile/package.json:version"]
+version_variables = ["CITATION.cff:version"]
 
+# The build first stamps the TypeScript package through `npm version`, which writes the version in
+# `package.json` and both root entries of `package-lock.json`. A pattern of `version_variables`
+# would replace the version of every dependency of the lock file. The key `assets` stages the two
+# files in the release commit.
 # Distributions: built on the runner after the version is stamped, and uploaded to the release by
-# `dist_glob_patterns`. The key `assets` would instead stage files in the release commit, so it
-# names none: a built distribution never enters the repository.
-build_command = "python -m pip install build && python -m build"
+# `dist_glob_patterns`; a built distribution never enters the repository.
+build_command = """
+(cd packages/profile && npm version "$NEW_VERSION" --no-git-tag-version --allow-same-version)
+python -m pip install build && python -m build
+"""
+assets = ["packages/profile/package.json", "packages/profile/package-lock.json"]
 
 # --- Branch Groups --------------------------------------------------------------------------------
 
