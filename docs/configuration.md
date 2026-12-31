@@ -61,10 +61,18 @@ command = ["python", "scripts/check_terms.py", "--format", "sarif", "--output", 
 exit_codes = [0, 1]
 block = ["error", "warning"]
 
+[checks.ruff]
+command = ["elenchos-ruff", "--output", "{log}", "--", "--config", "config/tools/ruff.toml", "src", "tests"]
+
+[checks.mypy]
+command = ["elenchos-mypy", "--output", "{log}", "--", "--config-file", "config/tools/mypy.ini"]
+
 [checks.modules]
 command = ["run-modules", "--output", "{logs}/_run.sarif"]
 logs = "build/elenchos/modules"
 ```
+
+**Python checks.** In each command, the separator `--` precedes the flags and paths for Ruff or mypy. Each command writes one log per run. The log declares the run incomplete if the tool crashes or the offending code is ambiguous.
 
 | Key | Status | Content |
 | --- | --- | --- |

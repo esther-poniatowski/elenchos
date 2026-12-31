@@ -72,6 +72,8 @@ elenchos = ["schemas/*.json"]
 
 [project.scripts]
 elenchos = "elenchos.cli:app"
+elenchos-ruff = "elenchos.adapters.ruff:main"
+elenchos-mypy = "elenchos.adapters.mypy:main"
 
 # --- Tool Configurations --------------------------------------------------------------------------
 
