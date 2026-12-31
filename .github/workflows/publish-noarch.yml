@@ -3,8 +3,8 @@
 #
 # File: `.github/workflows/publish-noarch.yml`
 #
-# Automates the build and deployment of the package to a private static Conda channel
-# hosted on GitHub Pages, for a platform-independent package.
+# Automates the build and deployment of the gate and of its profile distribution `elenchos-profile`
+# to a private static Conda channel hosted on GitHub Pages, as platform-independent packages.
 #
 # Environment Variables
 # ---------------------
@@ -50,13 +50,29 @@ jobs:
       - name: Install Conda Tools
         run: conda install -y conda-build conda-index
 
-      - name: Build Package
-        # The channel is a source of the build too, so that a requirement on another tool published
-        # there, such as merismos, resolves in the test environment of the package.
-        run: conda build conda.recipe -c ${{ env.CHANNEL_URL }} --output-folder ${{ env.BUILD_DIR }}
-
       - name: Clone Channel Repository
         run: git clone "https://x-access-token:${{ secrets.CHANNEL_TOKEN }}@github.com/${{ secrets.CHANNEL_USERNAME }}/${{ env.CHANNEL_REPO }}.git" ${{ env.CHANNEL_DIR }}
+
+      - name: Build the Profile Package
+        # The gate requires elenchos-profile, whose version is raised by hand and changes less often
+        # than the version of the gate. A version already in the channel is not built again, so that
+        # its published file keeps its bytes. The output folder is indexed in both cases, since the
+        # build of the gate reads it as a channel.
+        run: |
+          version="$(conda run python -c 'import tomllib; print(tomllib.load(open("packages/profile-python/pyproject.toml", "rb"))["project"]["version"])')"
+          if ls ${{ env.CHANNEL_DIR }}/noarch/elenchos-profile-"$version"-* >/dev/null 2>&1; then
+            echo "::notice title=Profile kept::elenchos-profile $version is already in the channel."
+            mkdir -p ${{ env.BUILD_DIR }}/noarch
+            conda run python -m conda_index ${{ env.BUILD_DIR }}
+          else
+            conda build packages/profile-python/conda.recipe -c ${{ env.CHANNEL_URL }} --output-folder ${{ env.BUILD_DIR }}
+          fi
+
+      - name: Build Package
+        # The channel is a source of the build too, so that a requirement on another tool published
+        # there, such as merismos, resolves in the test environment of the package. The output folder
+        # comes first, so that a profile built in this run resolves before its publication.
+        run: conda build conda.recipe -c "$PWD/${{ env.BUILD_DIR }}" -c ${{ env.CHANNEL_URL }} --output-folder ${{ env.BUILD_DIR }}
 
       - name: Ensure Platform Directory Exists
         run: |
