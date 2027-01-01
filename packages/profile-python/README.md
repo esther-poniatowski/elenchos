@@ -12,13 +12,17 @@ The specification is the [findings profile](../../docs/profile.md); the vectors 
 
 ## Installation
 
-A producer names the distribution in the `dependencies` of its `pyproject.toml`, or under `pip` in its `environment.yml`. The requirement names a commit of Elenchos and the subdirectory of the distribution:
+A producer can pin `elenchos-profile` by its wheel. The pin can appear in `project.dependencies` in `pyproject.toml` or under `pip` in `environment.yml`.
 
 ```text
-elenchos-profile @ git+https://github.com/esther-poniatowski/elenchos.git@<commit>#subdirectory=packages/profile-python
+elenchos-profile @ https://github.com/esther-poniatowski/elenchos/releases/download/<tag>/<wheel>#sha256=<digest>
 ```
 
-The commit is a full commit identifier. When a producer and Elenchos change together, the producer installs a local clone of Elenchos in editable mode instead:
+The [release](https://github.com/esther-poniatowski/elenchos/releases) supplies `<tag>`, the filename `<wheel>` of the `elenchos_profile` wheel and its `sha256` digest.
+
+For Git dependencies, conda-lock 4.0.4 drops the fragment `#subdirectory=packages/profile-python` before the solver runs. The solver reads `elenchos` at the repository root and rejects the name `elenchos-profile`.
+
+When a producer and Elenchos change together, the producer installs a local clone of Elenchos in editable mode instead:
 
 ```sh
 pip install -e ../elenchos/packages/profile-python

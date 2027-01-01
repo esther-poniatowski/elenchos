@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Added
+
+- Each release of Elenchos includes a wheel of `elenchos-profile` at the version of the profile. The [wheel pin](packages/profile-python/README.md#installation) works with pip and conda-lock 4.0.4.
+
 ### Changed
 
 - The profile states which failures a result of `target/<reason>` reports: a failure that the target itself must repair, such as an unreadable file. A crashed rule of the producer and an invalid declared input, such as a schema or a registry, make the run incomplete. When a rule reads only targets of one form, it may leave a target of another form unevaluated, provided that the target carries a result of level `"error"` ([section 3, unanalyzed targets](docs/profile.md#3-log-and-run)).

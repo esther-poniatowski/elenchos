@@ -47,7 +47,9 @@ version_variables = ["CITATION.cff:version"]
 # `dist_glob_patterns`; a built distribution never enters the repository.
 build_command = """
 (cd packages/profile && npm version "$NEW_VERSION" --no-git-tag-version --allow-same-version)
-python -m pip install build && python -m build
+python -m pip install build && python -m build &&
+python -m build --wheel --outdir dist packages/profile-python &&
+unzip -tq dist/elenchos_profile-*.whl
 """
 assets = ["packages/profile/package.json", "packages/profile/package-lock.json"]
 
