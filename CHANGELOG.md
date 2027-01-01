@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-31
+
 ### Added
 
 - Version 4 of the configuration, `elenchos:configuration@4`, published as `configuration.v4.schema.json` and exported by the registry ([gate configuration](docs/configuration.md#1-configuration)). Version 4 adds two keys:
