@@ -457,28 +457,28 @@ def validate_repository(
         included.
     """
     try:
-        repository = open_repository(root, config=config)
-        registry_path = repository.schema_registry
+        reader = open_repository(root, config=config)
+        registry_path = reader.schema_registry
         if registry_path is None:
             raise ConfigurationError(
                 "the configuration of Anagraphe declares no schema registry under targets.records"
             )
-        records = repository.records()
-        schemas = _Schemas.read(repository.root, registry_path)
-        metadata_path = repository.metadata_schema
+        records = reader.records()
+        schemas = _Schemas.read(reader.root, registry_path)
+        metadata_path = reader.metadata_schema
         metadata = _load(metadata_path) if metadata_path is not None else None
         findings: list[Finding] = []
         for record in records:
             if record.problem is not None or not _in_scope(record.path, scope):
                 continue
-            if record.data.get(repository.binding) is not None:
-                findings += _record_findings(record, repository.binding, schemas)
+            if record.data.get(reader.binding) is not None:
+                findings += _record_findings(record, reader.binding, schemas)
             elif metadata_path is not None and PurePosixPath(record.path).suffix == _NOTE_SUFFIX:
                 findings += _schema_findings(
                     record,
                     FRONTMATTER,
                     metadata,
-                    f"the metadata schema {metadata_path.relative_to(repository.root)}",
+                    f"the metadata schema {metadata_path.relative_to(reader.root)}",
                     schemas.registry,
                 )
     except (AnagrapheConfigurationError, ConfigurationError) as error:
