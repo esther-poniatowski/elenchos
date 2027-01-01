@@ -99,7 +99,15 @@ The standard attaches the consequence sought, results that a consumer must not t
 - a failed run whose analysis never began omits `results`. It never writes `null`, which the text admits but the schema excludes by typing `results` as an array;
 - a complete run either omits `invocations`, or holds one invocation whose `executionSuccessful` is `true` and which holds no notification of level `"error"`.
 
-**Unanalyzed targets.** When a producer cannot analyze one target, it reports a result located at that target. The producer still analyzes the other targets, and its run stays complete. Examples of such targets are a folder absent from the workspace and a member whose command fails. The result has the level `"error"`, since the findings of the target are unknown. Its rule belongs to the namespace `target/` ([section 4.1](#41-ruleid)). A run is incomplete only when the analysis as a whole cannot proceed, such as on an invalid configuration or on an invalid declared input. Thus the gate judges the unanalyzed target under the policy of its resource, and the other targets keep their results.
+**Unanalyzed targets.** When a producer cannot analyze one target, it reports a result located at that target. The producer still analyzes the other targets, and its run stays complete. Examples of such targets are a folder absent from the workspace and a member whose command fails. The result has the level `"error"`, since the findings of the target are unknown. Its rule belongs to the namespace `target/` ([section 4.1](#41-ruleid)). A result of `target/` reports only a failure that the target itself must repair, such as an unreadable file. Thus the gate judges the unanalyzed target under the policy of its resource, and the other targets keep their results.
+
+The run is incomplete on a failure of the producer or of one of its inputs:
+
+- an invalid configuration;
+- a rule of the producer that crashes;
+- an invalid declared input, such as a schema or a registry, even when it serves few targets.
+
+A rule may read only targets of one form, such as the rules that read the fields of a record. Such a rule may leave a target of another form unevaluated when that target carries a result of level `"error"`. In that case, the run still counts as complete. For instance, a record outside its schema carries the results of the schema. Therefore, the rules that read its fields may leave that record unevaluated.
 
 A crashed producer reports itself in one of two ways. When it can still write its log, it writes a failed run, optionally with the `exception` of the notification, and exits with a status declared by the consumer. When it cannot, it writes no log or exits with an undeclared status, and the gate reports the check as failed ([section 3, run of the gate](#3-log-and-run)).
 
