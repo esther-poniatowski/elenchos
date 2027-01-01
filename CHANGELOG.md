@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking.** The module `elenchos.profile` leaves the distribution `elenchos`, since no producer imports it. A producer imports the interface of the profile from the module `elenchos_profile` of the distribution `elenchos-profile`.
+
 ## [0.2.0] - 2026-12-31
 
 ### Added

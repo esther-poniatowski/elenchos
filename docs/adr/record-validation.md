@@ -21,7 +21,7 @@ The [decision on tool roles](https://github.com/esther-poniatowski/geonexus/blob
 
 **The metadata schema for a note without a contract.** The frontmatter of a note names no contract, so the check validates it against the metadata schema that the consumer names in the configuration of Anagraphe, and reports it under a rule of its own, `frontmatter/invalid`. The gate can then give the notes another severity than the records. ^frontmatter
 
-**An extra of the distribution.** The dependencies of the check form the extra `validate`, so that a producer that checks its logs with `elenchos.profile` installs Elenchos without `anagraphe-read` and Kleisis. ^extra
+**An extra of the distribution.** The dependencies of the check form the extra `validate`, so that a producer that checks its logs with `elenchos.profile` installs Elenchos without `anagraphe-read` and Kleisis. *Amended on 2027-01-01*: a producer checks its logs with the module `elenchos_profile`, and its distribution `elenchos-profile` requires jsonschema, referencing and attrs alone. The extra now serves the gate alone: the gate requires the distribution `anagraphe-read` and Kleisis only under the extra. ^extra
 
 **The branch meant by a value of a union.** When a value satisfies no branch of an `anyOf` or of a `oneOf`, the check reports the errors of the one branch that the type and the constants of the value leave possible, and the whole value otherwise. The [record validation](../validation.md#^nearest-cause) defines the rule. ^nearest-cause
 

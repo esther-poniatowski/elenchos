@@ -1,11 +1,10 @@
 """Tests of the relation between the gate and the profile distribution of one commit."""
 
+import importlib
 from pathlib import Path
 import tomllib
 
-import elenchos_profile
-
-import elenchos.profile
+import pytest
 
 ROOT = Path(__file__).parents[2]
 
@@ -21,8 +20,7 @@ def test_the_gate_requires_the_profile_version_of_its_commit() -> None:
     assert requirement in gate["project"]["dependencies"]
 
 
-def test_the_former_module_re_exports_the_whole_interface() -> None:
-    """`elenchos.profile` holds every public name of `elenchos_profile`, as the same object."""
-    assert elenchos.profile.__all__ == elenchos_profile.__all__
-    for name in elenchos_profile.__all__:
-        assert getattr(elenchos.profile, name) is getattr(elenchos_profile, name)
+def test_the_gate_holds_no_interface_of_the_profile() -> None:
+    """The interface of the profile lies in `elenchos_profile` alone."""
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module("elenchos.profile")
