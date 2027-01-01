@@ -1,6 +1,6 @@
 {
   "name": "@elenchos/profile",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Checks and writes a findings log in the profile of Elenchos, and reads the location names and the loci of its findings, in TypeScript.",
   "author": "Esther Poniatowski",
   "license": "GPL-3.0-or-later",
